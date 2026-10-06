@@ -8,6 +8,11 @@
 
    export type Filtros = Record<string, string | number | boolean | null | undefined>;
 
+export interface DadosInativacao {
+     motivo?: string;
+     descricao?: string; // RF23: fiscal exige motivo e descricao; RF36: ponto so motivo
+   }
+
    // Endpoints PROVISORIOS, propostos a Eduarda e Yasmin em 04/10 (BaseController).
    @Injectable({ providedIn: 'root' })
    export class CrudService {
@@ -40,9 +45,9 @@
        return this.http.put<T>(`${endpoint}/${id}`, dados);
      }
 
-     inativar(endpoint: string, id: number, motivo?: string): Observable<void> {
-       return this.http.patch<void>(`${endpoint}/${id}/inativar`, motivo ? { motivo } : {});
-     }
+        inativar(endpoint: string, id: number, dados: DadosInativacao = {}): Observable<void> {
+     return this.http.patch<void>(`${endpoint}/${id}/inativar`, dados);
+   }
 
      reativar(endpoint: string, id: number): Observable<void> {
        return this.http.patch<void>(`${endpoint}/${id}/reativar`, {});
