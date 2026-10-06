@@ -6,12 +6,58 @@ import { EntidadeBase } from "../../core/models/entidade-base.model";
 import { CrudConfig } from "./campo-config.model";
 import { CrudService, Filtros, TAMANHO_PAGINA_PADRAO } from "./crud.service";
 import { config } from "rxjs";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatSelectModule } from "@angular/material/select";
+import { MatButtonModule } from "@angular/material/button";
+
 
 @Component({
     selector: 'app-crud-table',
-    imports: [DatePipe, MatTableModule,MatPaginatorModule],
+    imports: [
+        DatePipe, 
+        MatTableModule,
+        MatPaginatorModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatButtonModule,
+    ],
     template:`
     <h2>{{config().titulo}}</h2>
+
+       @if (config().filtros?.length) {
+     <div class="filtros">
+       @for (filtro of config().filtros ?? []; track filtro.campo) {
+         @if (filtro.tipo === 'status') {
+           <mat-form-field appearance="outline">
+             <mat-label>{{ filtro.label }}</mat-label>
+             <mat-select
+               [value]="filtros()[filtro.campo] ?? null"
+               (selectionChange)="alterarFiltro(filtro.campo, $event.value)"
+             >
+               <mat-option [value]="null">Todos</mat-option>
+               <mat-option value="ATIVO">Ativo</mat-option>
+               <mat-option value="INATIVO">Inativo</mat-option>
+             </mat-select>
+           </mat-form-field>
+         } @else {
+           <mat-form-field appearance="outline">
+             <mat-label>{{ filtro.label }}</mat-label>
+             <input
+               matInput
+               [value]="filtros()[filtro.campo] ?? ''"
+               (input)="alterarFiltro(filtro.campo, $any($event.target).value)"
+               (keyup.enter)="filtrar()"
+             />
+           </mat-form-field>
+         }
+       }
+       <button mat-flat-button (click)="filtrar()">Filtrar</button>
+       <button mat-button (click)="limpar()">Limpar</button>
+     </div>
+   }
+
     <table mat-table [dataSource]="itens()">
          @for (coluna of config().colunas; track coluna.campo) {
            <ng-container [matColumnDef]="coluna.campo">
@@ -66,6 +112,8 @@ import { config } from "rxjs";
          color: var(--mat-sys-on-surface-variant);
        }
        .vazio { padding: 16px; text-align: center; }
+          .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
+
     `     
 })
 export class CrudTableComponent<T extends EntidadeBase> implements OnInit {
@@ -95,6 +143,21 @@ export class CrudTableComponent<T extends EntidadeBase> implements OnInit {
        this.tamanho.set(evento.pageSize);
        this.carregar();
      }
+
+     protected alterarFiltro(campo: string, valor: string | null): void {
+     this.filtros.update((atual) => ({ ...atual, [campo]: valor }));
+   }
+
+     protected filtrar(): void {
+     this.pagina.set(0);
+     this.carregar();
+   }
+
+     protected limpar(): void {
+     this.filtros.set({});
+     this.pagina.set(0);
+     this.carregar();
+   }
 
      protected valor(item: T, campo: string): unknown {
        return campo
