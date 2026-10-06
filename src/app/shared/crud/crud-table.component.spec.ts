@@ -21,6 +21,10 @@
        { campo: 'status', label: 'Status', tipo: 'status' },
      ],
      campos: [],
+     filtros:[
+        {campo: 'nome', label:'Nome'},
+        {campo: 'status', label:'Status', tipo: 'status'}
+    ]
    };
 
    const ITENS: Teste[] = [
@@ -84,5 +88,29 @@
        const { fixture } = await abrirComResposta(pagina(ITENS, 40));
        fixture.componentInstance['mudarPagina']({ pageIndex: 1, pageSize: 20, length: 40 });
        backFalso.expectOne('/api/teste?page=1&size=20').flush(pagina(ITENS, 40));
+     });
+     it('filtrar: envia o texto digitado e volta para a pagina 0', async () => {
+        const { fixture, tela } = await abrirComResposta(pagina(ITENS));
+        const campo = tela.querySelector('.filtros input') as HTMLInputElement;
+        campo.value = 'Al';
+        campo.dispatchEvent(new Event('input'));
+        const botoes = tela.querySelectorAll('.filtros button');
+        (botoes[0] as HTMLButtonElement).click();
+
+        backFalso.expectOne('/api/teste?page=0&size=20&nome=Al').flush(pagina([ITENS[0]]));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(tela.querySelectorAll('tr.mat-mdc-row').length).toBe(1);
+   });
+
+     it('limpar: remove os filtros e busca de novo', async () => {
+        const { tela } = await abrirComResposta(pagina(ITENS));
+        const campo = tela.querySelector('.filtros input') as HTMLInputElement;
+        campo.value = 'Al';
+        campo.dispatchEvent(new Event('input'));
+        const botoes = tela.querySelectorAll('.filtros button');
+        (botoes[1] as HTMLButtonElement).click();
+
+        backFalso.expectOne('/api/teste?page=0&size=20').flush(pagina(ITENS));
      });
    });
