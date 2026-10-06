@@ -79,21 +79,29 @@
        req.flush({});
      });
 
-     it('inativar com motivo: PATCH /inativar com o motivo no corpo', () => {
-       servico.inativar(ENDPOINT, 5, 'MANUTENCAO').subscribe();
+     it('inativar com motivo e descricao (RF23): envia os dois no corpo', () => {
+      servico.inativar(ENDPOINT, 5, { motivo: 'AFASTAMENTO', descricao: 'Licenca medica' }).subscribe();
 
-       const req = backFalso.expectOne(`${ENDPOINT}/5/inativar`);
-       expect(req.request.method).toBe('PATCH');
-       expect(req.request.body).toEqual({ motivo: 'MANUTENCAO' });
-       req.flush(null);
+      const req = backFalso.expectOne(`${ENDPOINT}/5/inativar`);
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body).toEqual({ motivo: 'AFASTAMENTO', descricao: 'Licenca medica' });
+      req.flush(null);
      });
 
-     it('inativar sem motivo: PATCH /inativar com corpo vazio', () => {
-       servico.inativar(ENDPOINT, 5).subscribe();
+     it('inativar so com motivo (RF36): envia apenas o motivo', () => {
+      servico.inativar(ENDPOINT, 5, { motivo: 'MANUTENCAO' }).subscribe();
 
-       const req = backFalso.expectOne(`${ENDPOINT}/5/inativar`);
-       expect(req.request.body).toEqual({});
-       req.flush(null);
+      const req = backFalso.expectOne(`${ENDPOINT}/5/inativar`);
+      expect(req.request.body).toEqual({ motivo: 'MANUTENCAO' });
+      req.flush(null);
+     });
+
+     it('inativar sem dados: envia corpo vazio', () => {
+      servico.inativar(ENDPOINT, 5).subscribe();
+
+      const req = backFalso.expectOne(`${ENDPOINT}/5/inativar`);
+      expect(req.request.body).toEqual({});
+      req.flush(null);
      });
 
      it('reativar: PATCH /reativar', () => {
