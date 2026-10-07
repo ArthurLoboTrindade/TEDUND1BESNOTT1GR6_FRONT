@@ -44,5 +44,6 @@
      campos: CampoConfig[];
      filtros?: FiltroConfig[];
      motivosInativacao?: OpcaoCampo[]; 
+     inativacaoComDescricao?:boolean;
      _entidade?: T; 
    }
