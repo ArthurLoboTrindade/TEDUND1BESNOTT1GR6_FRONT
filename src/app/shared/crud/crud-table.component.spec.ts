@@ -201,6 +201,13 @@
        expect(mensagem.sucesso).not.toHaveBeenCalled();
      });
 
+     it('fechar o dialogo com Esc (undefined) nao chama o back', async () => {
+        const { tela } = await abrirComResposta(pagina(ITENS));
+        dialogResponde(undefined);
+        botao(tela, 0, 'Excluir').click();
+        expect(mensagem.sucesso).not.toHaveBeenCalled();
+     });
+
      it('excluir (RF11): confirmacao sugere inativar e chama DELETE', async () => {
        const { tela } = await abrirComResposta(pagina(ITENS));
        dialogResponde(true);
