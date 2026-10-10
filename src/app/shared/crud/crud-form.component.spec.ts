@@ -106,4 +106,16 @@
        fixture.detectChanges();
        expect(fixture.nativeElement.textContent).toContain('Campo obrigatório.');
      });
+
+     it('erros do back aparecem no campo certo, inclusive aninhado', () => {
+        const fixture = abrir();
+        fixture.componentInstance.aplicarErrosDoServidor([
+        { campo: 'contato.email', mensagem: 'ja cadastrado' },
+        { campo: 'inexistente', mensagem: 'ignorado' },
+        ]);
+        fixture.detectChanges();
+        expect(fixture.componentInstance.form.get('contato.email')?.hasError('servidor')).toBe(true);
+        expect(fixture.nativeElement.textContent).toContain('ja cadastrado');
+     });
+
    });
