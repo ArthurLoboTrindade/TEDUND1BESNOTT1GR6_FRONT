@@ -1,0 +1,49 @@
+   import { EntidadeBase } from '../../core/models/entidade-base.model';
+
+   export type TipoColuna = 'texto' | 'status' | 'data';
+
+   export interface ColunaConfig {
+     campo: string; 
+     label: string;
+     tipo?: TipoColuna; 
+   }
+
+   export type TipoCampo =
+     | 'texto'
+     | 'email'
+     | 'telefone'
+     | 'data'
+     | 'numero'
+     | 'selecao'
+     | 'selecao-multipla';
+
+   export interface OpcaoCampo {
+     valor: string | number;
+     label: string;
+   }
+
+   export interface CampoConfig {
+     nome: string; 
+     label: string;
+     tipo: TipoCampo;
+     obrigatorio?: boolean;
+     maxLength?: number;
+     opcoes?: OpcaoCampo[]; 
+   }
+
+   export interface FiltroConfig {
+     campo: string;
+     label: string;
+     tipo?: 'texto' | 'status'; 
+   }
+
+   export interface CrudConfig<T extends EntidadeBase> {
+     titulo: string;
+     endpoint: string;
+     colunas: ColunaConfig[];
+     campos: CampoConfig[];
+     filtros?: FiltroConfig[];
+     motivosInativacao?: OpcaoCampo[]; 
+     inativacaoComDescricao?:boolean;
+     _entidade?: T; 
+   }
