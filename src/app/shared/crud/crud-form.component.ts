@@ -13,6 +13,7 @@
    import { MatSelectModule } from '@angular/material/select';
    import { CampoConfig } from './campo-config.model';
    import { dataParaIso, isoParaData, mascararData, mascararTelefone, somenteDigitos } from './mascaras';
+   import { CampoInvalido } from '../../core/models/erro.model';
 
    type Grupo = FormGroup<Record<string, AbstractControl>>;
 
@@ -153,6 +154,17 @@
          escreverCaminho(resultado, campo.nome, valor);
        }
        return resultado;
+     }
+
+          /** Marca em cada campo o erro devolvido pelo back (ErroResponse.campos). */
+     aplicarErrosDoServidor(campos: CampoInvalido[]): void {
+       for (const { campo, mensagem } of campos) {
+         const controle = this.form.get(campo);
+         if (controle) {
+           controle.setErrors({ ...(controle.errors ?? {}), servidor: mensagem });
+           controle.markAsTouched();
+         }
+       }
      }
 
      protected controle(nome: string): FormControl {
