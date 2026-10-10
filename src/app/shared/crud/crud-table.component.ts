@@ -1,7 +1,7 @@
    import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
    import { DatePipe } from '@angular/common';
    import { MatTableModule } from '@angular/material/table';
-   import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+   import { MatPaginatorIntl,MatPaginatorModule,PageEvent } from '@angular/material/paginator';
    import { MatFormFieldModule } from '@angular/material/form-field';
    import { MatInputModule } from '@angular/material/input';
    import { MatSelectModule } from '@angular/material/select';
@@ -14,6 +14,7 @@
    import { DadosInativarDialog, InativarDialogComponent } from '../ui/inativar-dialog.component';
    import { CrudConfig } from './campo-config.model';
    import { CrudService, DadosInativacao, Filtros, TAMANHO_PAGINA_PADRAO } from './crud.service';
+   import { PaginadorPtBr } from '../ui/paginador-pt-br';
 
    @Component({
      selector: 'app-crud-table',
@@ -26,6 +27,7 @@
        MatSelectModule,
        MatButtonModule,
      ],
+     providers:[{provide: MatPaginatorIntl, useClass: PaginadorPtBr}],
      template: `
        <h2>{{ config().titulo }}</h2>
 
