@@ -241,4 +241,47 @@
          .flush({ mensagem: 'Possui historico.' }, { status: 409, statusText: 'Conflict' });
        expect(mensagem.sucesso).not.toHaveBeenCalled();
      });
+     
+     it('filtro de selecao (RF16/RF20): busca as opcoes no back e envia o id escolhido', async () => {
+       const config: CrudConfig<Teste> = {
+         ...CONFIG,
+         filtros: [
+           {
+             campo: 'oagId',
+             label: 'OAG',
+             tipo: 'selecao',
+             opcoesDe: { endpoint: '/api/orgaos-gestores', label: 'sigla' },
+           },
+         ],
+       };
+       const fixture = TestBed.createComponent(CrudTableComponent);
+       fixture.componentRef.setInput('config', config);
+       fixture.detectChanges();
+       backFalso.expectOne('/api/teste?page=0&size=20').flush(pagina(ITENS));
+       backFalso.expectOne('/api/orgaos-gestores?page=0&size=200').flush({
+         conteudo: [
+           { id: 1, dataCadastro: '2026-10-01T10:00:00', status: 'ATIVO', sigla: 'INEMA' },
+           { id: 2, dataCadastro: '2026-10-01T10:00:00', status: 'INATIVO', sigla: 'SEMA' },
+         ],
+         pagina: 0,
+         tamanho: 200,
+         totalElementos: 2,
+         totalPaginas: 1,
+       });
+       fixture.detectChanges();
+       await fixture.whenStable();
+       const tela: HTMLElement = fixture.nativeElement;
+
+       (tela.querySelector('.filtros .mat-mdc-select-trigger') as HTMLElement).click();
+       fixture.detectChanges();
+       const opcoes = Array.from(document.querySelectorAll<HTMLElement>('mat-option'));
+       expect(opcoes.map((o) => o.textContent?.trim())).toEqual(['Todos', 'INEMA', 'SEMA (inativa)']);
+       expect(opcoes[2].getAttribute('aria-disabled')).toBe('false'); // no filtro a inativa pode ser escolhida
+
+       opcoes[2].click();
+       fixture.detectChanges();
+       (tela.querySelectorAll('.filtros button')[0] as HTMLButtonElement).click();
+
+       backFalso.expectOne('/api/teste?page=0&size=20&oagId=2').flush(pagina([]));
+     });
    });
