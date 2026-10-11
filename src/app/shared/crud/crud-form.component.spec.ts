@@ -1,6 +1,8 @@
    import { ComponentFixture, TestBed } from '@angular/core/testing';
    import { CampoConfig } from './campo-config.model';
    import { CrudFormComponent } from './crud-form.component';
+   import { provideHttpClient } from '@angular/common/http';
+   import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
    const CAMPOS: CampoConfig[] = [
      { nome: 'nome', label: 'Nome', tipo: 'texto', obrigatorio: true, maxLength: 5 },
@@ -21,13 +23,44 @@
      },
    ];
 
-   function abrir(valorInicial: object | null = null): ComponentFixture<CrudFormComponent> {
-     TestBed.configureTestingModule({ imports: [CrudFormComponent] });
+    function abrir(valorInicial: object | null = null,campos: CampoConfig[] = CAMPOS,): ComponentFixture<CrudFormComponent> {
+     TestBed.configureTestingModule({
+       imports: [CrudFormComponent],
+       providers: [provideHttpClient(), provideHttpClientTesting()],
+     });
      const fixture = TestBed.createComponent(CrudFormComponent);
-     fixture.componentRef.setInput('campos', CAMPOS);
+     fixture.componentRef.setInput('campos', campos);
      fixture.componentRef.setInput('valorInicial', valorInicial);
      fixture.detectChanges();
      return fixture;
+   }
+
+   const CAMPOS_COM_ORIGEM: CampoConfig[] = [
+     {
+       nome: 'oagId',
+       label: 'OAG',
+       tipo: 'selecao',
+       obrigatorio: true,
+       opcoesDe: { endpoint: '/api/orgaos-gestores', label: 'sigla' },
+     },
+   ];
+
+   const OAGS = {
+     conteudo: [
+       { id: 1, dataCadastro: '2026-10-01T10:00:00', status: 'ATIVO', sigla: 'INEMA' },
+       { id: 2, dataCadastro: '2026-10-01T10:00:00', status: 'INATIVO', sigla: 'SEMA' },
+     ],
+     pagina: 0,
+     tamanho: 200,
+     totalElementos: 2,
+     totalPaginas: 1,
+   };
+
+   /** Abre a lista do select e devolve as opcoes (ficam numa camada fora do componente). */
+   function abrirLista(fixture: ComponentFixture<CrudFormComponent>): HTMLElement[] {
+     fixture.nativeElement.querySelector('.mat-mdc-select-trigger').click();
+     fixture.detectChanges();
+     return Array.from(document.querySelectorAll<HTMLElement>('mat-option'));
    }
 
    describe('CrudFormComponent', () => {
@@ -117,5 +150,34 @@
         expect(fixture.componentInstance.form.get('contato.email')?.hasError('servidor')).toBe(true);
         expect(fixture.nativeElement.textContent).toContain('ja cadastrado');
      });
+     
+     it('opcoesDe: busca as opcoes no back ao abrir e mostra no select', async () => {
+       const fixture = abrir(null, CAMPOS_COM_ORIGEM);
+       const backFalso = TestBed.inject(HttpTestingController);
+       backFalso.expectOne('/api/orgaos-gestores?page=0&size=200').flush(OAGS);
+       fixture.detectChanges();
+       await fixture.whenStable();
 
+       const opcoes = abrirLista(fixture);
+       expect(opcoes.map((o) => o.textContent?.trim())).toEqual(['INEMA', 'SEMA (inativa)']);
+       backFalso.verify();
+     });
+
+     it('RN20: opcao inativa fica desabilitada, mas o vinculo atual continua aparecendo', async () => {
+       const fixture = abrir({ oagId: 2 }, CAMPOS_COM_ORIGEM);
+       const backFalso = TestBed.inject(HttpTestingController);
+       backFalso.expectOne('/api/orgaos-gestores?page=0&size=200').flush(OAGS);
+       fixture.detectChanges();
+       await fixture.whenStable();
+       fixture.detectChanges();
+
+       const tela: HTMLElement = fixture.nativeElement;
+       expect(fixture.componentInstance.form.get('oagId')?.value).toBe(2);
+       expect(tela.querySelector('.mat-mdc-select-value')?.textContent).toContain('SEMA (inativa)');
+
+       const [inema, sema] = abrirLista(fixture);
+       expect(inema.getAttribute('aria-disabled')).toBe('false');
+       expect(sema.getAttribute('aria-disabled')).toBe('true');
+       backFalso.verify();
+     });
    });
