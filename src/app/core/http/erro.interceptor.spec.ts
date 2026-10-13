@@ -6,15 +6,18 @@ import{
     withInterceptors,
 } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
-import {vi } from 'vitest';
+import {vi, describe, beforeEach,afterEach, it, expect } from 'vitest';
+import { AuthService } from '../auth/auth.service';
 import {MensagemService} from '../../shared/ui/mensagem.service';
+import { semAvisoDeErro } from './contexto';
 import {erroInterceptor} from './erro.interceptor';
 
 describe('erroInterceptor', () => {
      let http: HttpClient;
      let backFalso: HttpTestingController;
      const mensagem = { erro: vi.fn(), sucesso: vi.fn() };
-     
+     const auth = { encerrarSessaoLocal: vi.fn() };
+
     beforeEach(() => {
        mensagem.erro.mockClear();
        TestBed.configureTestingModule({
@@ -22,6 +25,7 @@ describe('erroInterceptor', () => {
            provideHttpClient(withInterceptors([erroInterceptor])),
            provideHttpClientTesting(),
            { provide: MensagemService, useValue: mensagem },
+           { provide: AuthService, useValue: auth },
          ],
        });
        http = TestBed.inject(HttpClient);
@@ -30,7 +34,7 @@ describe('erroInterceptor', () => {
 
      afterEach(() => backFalso.verify());
 
-     function chamarEResponder(corpo: object | string | null, status: number, statusText: string): unknown {
+     function chamarEResponder(corpo: object | string | null, status: number, statusText: string, url = '/api/teste'): unknown {
        let erroRecebido: unknown;
        http.get('/api/teste').subscribe({ error: (e) => (erroRecebido = e) });
        backFalso.expectOne('/api/teste').flush(corpo, { status, statusText });
@@ -93,5 +97,38 @@ describe('erroInterceptor', () => {
        );
        expect(erro).toBeInstanceOf(HttpErrorResponse);
        expect((erro as HttpErrorResponse).error.campos).toHaveLength(1);
+     });
+
+     it('requisicao marcada sem aviso: nao mostra mensagem', () => {
+    http.get('/api/auth/me', { context: semAvisoDeErro() }).subscribe({ error: () => {} });
+    backFalso.expectOne('/api/auth/me').flush(null, { status: 401, statusText: 'Unauthorized' });
+    expect(mensagem.erro).not.toHaveBeenCalled();
+    expect(auth.encerrarSessaoLocal).not.toHaveBeenCalled();
+     });
+
+     it('403 sem corpo: avisa falta de permissao', () => {
+      chamarEResponder(null, 403, 'Forbidden');
+      expect(mensagem.erro).toHaveBeenCalledWith('Você não tem permissão para esta ação.');
+     });
+
+     it('500 em HTML (Nginx): mostra o texto generico', () => {
+      chamarEResponder('<html>erro</html>', 500, 'Internal Server Error');
+      expect(mensagem.erro).toHaveBeenCalledWith('Ocorreu um erro inesperado. Tente novamente.');
+     });
+
+     it('back fora do ar (status 0): avisa falta de conexao', () => {
+      http.get('/api/teste').subscribe({ error: () => {} });
+      backFalso.expectOne('/api/teste').error(new ProgressEvent('error'));
+      expect(mensagem.erro).toHaveBeenCalledWith('Sem conexão com o servidor. Tente novamente.');
+     });
+
+     it('devolve o erro para a tela, com os campos intactos', () => {
+      const erro = chamarEResponder(
+        { status: 400, mensagem: 'Invalido.', campos: [{ campo: 'sigla', mensagem: 'x' }] },
+        400,
+        'Bad Request',
+      );
+      expect(erro).toBeInstanceOf(HttpErrorResponse);
+      expect((erro as HttpErrorResponse).error.campos).toHaveLength(1);
      });
    });
