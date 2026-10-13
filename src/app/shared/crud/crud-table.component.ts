@@ -12,7 +12,7 @@
    import { MensagemService } from '../ui/mensagem.service';
    import { ConfirmacaoDialogComponent, DadosConfirmacao } from '../ui/confirmacao-dialog.component';
    import { DadosInativarDialog, InativarDialogComponent } from '../ui/inativar-dialog.component';
-   import { CrudConfig } from './campo-config.model';
+   import { CrudConfig, OpcaoCampo, OrigemOpcoes } from './campo-config.model';
    import { CrudService, DadosInativacao, Filtros, TAMANHO_PAGINA_PADRAO } from './crud.service';
    import { PaginadorPtBr } from '../ui/paginador-pt-br';
 
@@ -44,6 +44,19 @@
                    <mat-option [value]="null">Todos</mat-option>
                    <mat-option value="ATIVO">Ativo</mat-option>
                    <mat-option value="INATIVO">Inativo</mat-option>
+                 </mat-select>
+               </mat-form-field>
+             } @else if (filtro.tipo === 'selecao') {
+               <mat-form-field appearance="outline">
+                 <mat-label>{{ filtro.label }}</mat-label>
+                 <mat-select
+                   [value]="filtros()[filtro.campo] ?? null"
+                   (selectionChange)="alterarFiltro(filtro.campo, $event.value)"
+                 >
+                   <mat-option [value]="null">Todos</mat-option>
+                   @for (opcao of opcoesFiltro()[filtro.campo] ?? []; track opcao.valor) {
+                     <mat-option [value]="opcao.valor">{{ opcao.label }}{{ opcao.inativa ? ' (inativa)' : '' }}</mat-option>
+                   }
                  </mat-select>
                </mat-form-field>
              } @else {
@@ -149,6 +162,9 @@
      protected readonly carregando = signal(false);
      protected readonly filtros = signal<Filtros>({});
 
+     /** Opcoes dos filtros de selecao, buscadas no back (RF16, RF20). */
+     protected readonly opcoesFiltro = signal<Record<string, OpcaoCampo[]>>({});
+
      protected readonly colunasExibidas = computed(() => [
        ...this.config().colunas.map((c) => c.campo),
        'acoes',
@@ -156,6 +172,11 @@
 
      ngOnInit(): void {
        this.carregar();
+       for (const filtro of this.config().filtros ?? []) {
+         if (filtro.tipo === 'selecao' && filtro.opcoesDe) {
+           this.carregarOpcoesFiltro(filtro.campo, filtro.opcoesDe);
+         }
+       }
      }
 
      recarregar(): void {
@@ -168,8 +189,15 @@
        this.carregar();
      }
 
-     protected alterarFiltro(campo: string, valor: string | null): void {
+     protected alterarFiltro(campo: string, valor: string | number | null): void {
        this.filtros.update((atual) => ({ ...atual, [campo]: valor }));
+     }
+
+     private carregarOpcoesFiltro(campo: string, origem: OrigemOpcoes): void {
+       this.crud.opcoes(origem).subscribe({
+         next: (opcoes) => this.opcoesFiltro.update((atual) => ({ ...atual, [campo]: opcoes })),
+         error: () => {}, // o erroInterceptor ja mostrou a mensagem
+       });
      }
 
      protected filtrar(): void {
@@ -280,3 +308,4 @@
          });
      }
    }
+

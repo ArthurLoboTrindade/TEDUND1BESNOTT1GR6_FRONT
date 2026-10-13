@@ -1,14 +1,16 @@
    import { HttpClient, HttpParams } from '@angular/common/http';
    import { inject, Injectable } from '@angular/core';
-   import { Observable } from 'rxjs';
+   import { map, Observable } from 'rxjs';
    import { EntidadeBase } from '../../core/models/entidade-base.model';
    import { Pagina } from '../../core/models/page.model';
+   import { OpcaoCampo, OrigemOpcoes } from './campo-config.model';
 
    export const TAMANHO_PAGINA_PADRAO = 20; // RNF29
-
+   export const TAMANHO_LISTA_OPCOES = 200; // PROVISORIO: OAG, UC e tipos sao poucos; rever com o PageResponse
+   
    export type Filtros = Record<string, string | number | boolean | null | undefined>;
 
-export interface DadosInativacao {
+   export interface DadosInativacao {
      motivo?: string;
      descricao?: string; // RF23: fiscal exige motivo e descricao; RF36: ponto so motivo
    }
@@ -33,6 +35,20 @@ export interface DadosInativacao {
        return this.http.get<Pagina<T>>(endpoint, { params });
      }
 
+     
+     /** Lista do back convertida em opcoes de selecao; inativas vem marcadas (RN20). */
+     opcoes(origem: OrigemOpcoes): Observable<OpcaoCampo[]> {
+       return this.listar<EntidadeBase>(origem.endpoint, 0, TAMANHO_LISTA_OPCOES).pipe(
+         map((pagina) =>
+           pagina.conteudo.map((item) => ({
+             valor: item.id,
+             label: String((item as unknown as Record<string, unknown>)[origem.label] ?? item.id),
+             inativa: item.status === 'INATIVO',
+           })),
+         ),
+       );
+     }
+
      buscar<T extends EntidadeBase>(endpoint: string, id: number): Observable<T> {
        return this.http.get<T>(`${endpoint}/${id}`);
      }
@@ -45,7 +61,7 @@ export interface DadosInativacao {
        return this.http.put<T>(`${endpoint}/${id}`, dados);
      }
 
-        inativar(endpoint: string, id: number, dados: DadosInativacao = {}): Observable<void> {
+     inativar(endpoint: string, id: number, dados: DadosInativacao = {}): Observable<void> {
      return this.http.patch<void>(`${endpoint}/${id}/inativar`, dados);
    }
 

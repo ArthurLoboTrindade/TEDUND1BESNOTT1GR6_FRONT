@@ -20,6 +20,12 @@
    export interface OpcaoCampo {
      valor: string | number;
      label: string;
+     inativa?: boolean; 
+   }
+
+   export interface OrigemOpcoes{
+    endpoint: string;
+    label: string;
    }
 
    export interface CampoConfig {
@@ -28,13 +34,15 @@
      tipo: TipoCampo;
      obrigatorio?: boolean;
      maxLength?: number;
-     opcoes?: OpcaoCampo[]; 
+     opcoes?: OpcaoCampo[];
+     opcoesDe?: OrigemOpcoes; 
    }
 
    export interface FiltroConfig {
      campo: string;
      label: string;
-     tipo?: 'texto' | 'status'; 
+     tipo?: 'texto' | 'status' | 'selecao'; 
+     opcoesDe?: OrigemOpcoes;
    }
 
    export interface CrudConfig<T extends EntidadeBase> {

@@ -4,6 +4,7 @@
    import { EntidadeBase } from '../../core/models/entidade-base.model';
    import { Pagina } from '../../core/models/page.model';
    import { CrudService } from './crud.service';
+   import { OpcaoCampo } from './campo-config.model';
 
    interface Teste extends EntidadeBase {
      nome: string;
@@ -118,5 +119,40 @@
        const req = backFalso.expectOne(`${ENDPOINT}/5`);
        expect(req.request.method).toBe('DELETE');
        req.flush(null);
+     });
+
+     
+     it('opcoes: busca ate 200 itens e converte em opcoes, marcando os inativos', () => {
+       let recebidas: OpcaoCampo[] | undefined;
+
+       servico.opcoes({ endpoint: '/api/orgaos-gestores', label: 'sigla' }).subscribe((o) => (recebidas = o));
+
+       backFalso.expectOne('/api/orgaos-gestores?page=0&size=200').flush({
+         conteudo: [
+           { id: 1, dataCadastro: '2026-10-01T10:00:00', status: 'ATIVO', sigla: 'INEMA' },
+           { id: 2, dataCadastro: '2026-10-01T10:00:00', status: 'INATIVO', sigla: 'SEMA' },
+         ],
+         pagina: 0,
+         tamanho: 200,
+         totalElementos: 2,
+         totalPaginas: 1,
+       });
+
+       expect(recebidas).toEqual([
+         { valor: 1, label: 'INEMA', inativa: false },
+         { valor: 2, label: 'SEMA', inativa: true },
+       ]);
+     });
+
+     it('opcoes: lista vazia vira nenhuma opcao', () => {
+       let recebidas: OpcaoCampo[] | undefined;
+
+       servico.opcoes({ endpoint: '/api/unidades-conservacao', label: 'nome' }).subscribe((o) => (recebidas = o));
+
+       backFalso.expectOne('/api/unidades-conservacao?page=0&size=200').flush({
+         conteudo: [], pagina: 0, tamanho: 200, totalElementos: 0, totalPaginas: 0,
+       });
+
+       expect(recebidas).toEqual([]);
      });
    });

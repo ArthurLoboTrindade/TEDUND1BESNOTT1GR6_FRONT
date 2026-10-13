@@ -1,4 +1,4 @@
-   import { Component, input, OnInit } from '@angular/core';
+      import { Component, inject, input, OnInit, signal } from '@angular/core';
    import {
      AbstractControl,
      FormControl,
@@ -11,7 +11,8 @@
    import { MatFormFieldModule } from '@angular/material/form-field';
    import { MatInputModule } from '@angular/material/input';
    import { MatSelectModule } from '@angular/material/select';
-   import { CampoConfig } from './campo-config.model';
+   import { CampoConfig, OpcaoCampo, OrigemOpcoes } from './campo-config.model';
+   import { CrudService } from './crud.service';
    import { dataParaIso, isoParaData, mascararData, mascararTelefone, somenteDigitos } from './mascaras';
    import { CampoInvalido } from '../../core/models/erro.model';
 
@@ -77,15 +78,15 @@
                    @if (!campo.obrigatorio) {
                      <mat-option [value]="null">—</mat-option>
                    }
-                   @for (opcao of campo.opcoes ?? []; track opcao.valor) {
-                     <mat-option [value]="opcao.valor">{{ opcao.label }}</mat-option>
+                   @for (opcao of opcoesDo(campo); track opcao.valor) {
+                     <mat-option [value]="opcao.valor" [disabled]="!!opcao.inativa">{{ opcao.label }}{{ opcao.inativa ? ' (inativa)' : '' }}</mat-option>
                    }
                  </mat-select>
                }
                @case ('selecao-multipla') {
                  <mat-select multiple [formControl]="controle(campo.nome)">
-                   @for (opcao of campo.opcoes ?? []; track opcao.valor) {
-                     <mat-option [value]="opcao.valor">{{ opcao.label }}</mat-option>
+                   @for (opcao of opcoesDo(campo); track opcao.valor) {
+                     <mat-option [value]="opcao.valor" [disabled]="!!opcao.inativa">{{ opcao.label }}{{ opcao.inativa ? ' (inativa)' : '' }}</mat-option>
                    }
                  </mat-select>
                }
@@ -123,6 +124,10 @@
 
      readonly form: Grupo = new FormGroup<Record<string, AbstractControl>>({});
 
+     private readonly crud = inject(CrudService);
+     /** Opcoes buscadas no back, por nome de campo (campos com opcoesDe). */
+     protected readonly opcoesCarregadas = signal<Record<string, OpcaoCampo[]>>({});
+
      ngOnInit(): void {
        for (const campo of this.campos()) {
          const partes = campo.nome.split('.');
@@ -134,11 +139,14 @@
            grupo = grupo.get(parte) as Grupo;
          }
          grupo.addControl(partes[partes.length - 1], this.criarControle(campo));
+           if (campo.opcoesDe) {
+           this.carregarOpcoes(campo.nome, campo.opcoesDe);
+         }
        }
      }
 
      /** Valor pronto para o back: aninhado, data em ISO, texto sem espacos nas pontas, vazio como null. */
-     valorParaEnvio(): Record<string, unknown> {
+      valorParaEnvio(): Record<string, unknown> {
        const resultado: Record<string, unknown> = {};
        for (const campo of this.campos()) {
          let valor = this.controle(campo.nome).value as unknown;
@@ -157,7 +165,7 @@
      }
 
           /** Marca em cada campo o erro devolvido pelo back (ErroResponse.campos). */
-     aplicarErrosDoServidor(campos: CampoInvalido[]): void {
+      aplicarErrosDoServidor(campos: CampoInvalido[]): void {
        for (const { campo, mensagem } of campos) {
          const controle = this.form.get(campo);
          if (controle) {
@@ -165,6 +173,17 @@
            controle.markAsTouched();
          }
        }
+     }
+
+     protected opcoesDo(campo: CampoConfig): OpcaoCampo[] {
+      return campo.opcoes ?? this.opcoesCarregadas()[campo.nome] ?? [];
+     }
+
+     private carregarOpcoes(nome: string, origem: OrigemOpcoes): void {
+       this.crud.opcoes(origem).subscribe({
+         next: (opcoes) => this.opcoesCarregadas.update((atual) => ({ ...atual, [nome]: opcoes })),
+         error: () => {}, // o erroInterceptor ja mostrou a mensagem; o select fica vazio
+       });
      }
 
      protected controle(nome: string): FormControl {
