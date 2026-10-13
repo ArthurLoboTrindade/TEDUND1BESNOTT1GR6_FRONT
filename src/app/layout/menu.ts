@@ -1,5 +1,5 @@
-/** Perfis do back (enum Perfil). O AuthService recebe em /api/auth/me. */
-export type Perfil = 'ADMINISTRADOR' | 'COLABORADOR' | 'USUARIO';
+import { Perfil } from "../core/auth/perfil";
+export type { Perfil };
 
 export interface ItemMenu {
   rotulo: string;

@@ -1,17 +1,27 @@
    import { Routes } from '@angular/router';
+   import { autenticadoGuard, perfilGuard, visitanteGuard } from './core/auth/auth.guards';
+   import { AuthService } from './core/auth/auth.service';
+   import { inject } from '@angular/core';
 
    export const routes: Routes = [
-     {
-    path: '',
-    loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
-    children: [
+    {
+     path: 'login',
+     canActivate: [visitanteGuard],
+     loadComponent: () => import('./features/login/login.component').then((m) => m.LoginComponent),
+    },    
+    {
+     path: '',
+     canActivate: [autenticadoGuard],
+     canActivateChild: [perfilGuard],
+     loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
+     children: [
       {
         path: 'cadastro/tipos-manejo',
         loadChildren: () =>
           import('./features/cadastro/tipo-manejo/tipo-manejo.routes').then((m) => m.TIPO_MANEJO_ROUTES),
       },
       // PROVISORIO: pagina inicial ate existir uma por perfil
-      { path: '', pathMatch: 'full', redirectTo: 'cadastro/tipos-manejo' },
+      { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).paginaInicial()},
       // Itens do menu que ainda nao tem tela
       {
         path: '**',

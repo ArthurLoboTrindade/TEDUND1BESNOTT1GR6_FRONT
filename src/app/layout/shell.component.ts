@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -8,11 +8,8 @@ import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { map } from 'rxjs';
-import { gruposDoMenu, Perfil } from './menu';
-
-// PROVISORIO: ate o AuthService do Arthur (FRONT-003) existir, mostra o menu dos tres perfis.
-// Depois: trocar por inject(AuthService).usuario()?.perfis ?? [].
-const PERFIS_PROVISORIOS: Perfil[] = ['ADMINISTRADOR', 'COLABORADOR', 'USUARIO'];
+import { gruposDoMenu } from './menu';
+import { AuthService } from '../core/auth/auth.service';
 
 @Component({
   selector: 'app-shell',
@@ -35,6 +32,14 @@ const PERFIS_PROVISORIOS: Perfil[] = ['ADMINISTRADOR', 'COLABORADOR', 'USUARIO']
       @if (!telaPequena()) {
         <span class="nome">Sistema de Controle e Monitoramento de Áreas Florestais</span>
       }
+      <span class="espaco"></span>
+      @if (!telaPequena()) {
+        <span class="usuario">{{ auth.usuario()?.nome }}</span>
+      }
+      <button mat-button class="sair" (click)="sair()">
+        <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+        Sair
+      </button>  
     </mat-toolbar>
 
     <mat-sidenav-container class="corpo">
@@ -45,7 +50,7 @@ const PERFIS_PROVISORIOS: Perfil[] = ['ADMINISTRADOR', 'COLABORADOR', 'USUARIO']
         [opened]="!telaPequena()"
       >
         <mat-nav-list>
-          @for (grupo of grupos; track grupo.grupo) {
+          @for (grupo of grupos(); track grupo.grupo) {
             <h3 matSubheader>{{ grupo.grupo }}</h3>
             @for (item of grupo.itens; track item.rota) {
               <a
@@ -75,6 +80,9 @@ const PERFIS_PROVISORIOS: Perfil[] = ['ADMINISTRADOR', 'COLABORADOR', 'USUARIO']
     .barra button { color: inherit; }
     .sigla { font-weight: 500; }
     .nome { font-size: 14px; opacity: 0.85; margin-left: 8px; }
+    .espaco { flex: 1; }
+    .usuario { font-size: 14px; }
+    .sair { color: inherit; }
     .corpo { flex: 1; }
     .menu { width: 260px; }
     .conteudo { padding: 16px 24px; }
@@ -82,13 +90,16 @@ const PERFIS_PROVISORIOS: Perfil[] = ['ADMINISTRADOR', 'COLABORADOR', 'USUARIO']
 })
 export class ShellComponent {
   private readonly breakpoints = inject(BreakpointObserver);
-
-  /** RF03, RF04, RNF25: so os itens dos perfis do usuario, agrupados. */
-  protected readonly grupos = gruposDoMenu(PERFIS_PROVISORIOS);
+  protected readonly auth = inject(AuthService);
+  protected readonly grupos = computed(() => gruposDoMenu(this.auth.perfis()));
 
   /** RNF26: em tela estreita (tablet em pe) o menu vira gaveta por cima do conteudo. */
   protected readonly telaPequena = toSignal(
     this.breakpoints.observe('(max-width: 960px)').pipe(map((resultado) => resultado.matches)),
     { initialValue: false },
   );
+
+  protected sair(): void {
+    this.auth.logout().subscribe();
+  }
 }
