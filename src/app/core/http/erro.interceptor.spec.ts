@@ -20,6 +20,7 @@ describe('erroInterceptor', () => {
 
     beforeEach(() => {
        mensagem.erro.mockClear();
+       auth.encerrarSessaoLocal.mockClear();
        TestBed.configureTestingModule({
          providers: [
            provideHttpClient(withInterceptors([erroInterceptor])),
@@ -36,8 +37,8 @@ describe('erroInterceptor', () => {
 
      function chamarEResponder(corpo: object | string | null, status: number, statusText: string, url = '/api/teste'): unknown {
        let erroRecebido: unknown;
-       http.get('/api/teste').subscribe({ error: (e) => (erroRecebido = e) });
-       backFalso.expectOne('/api/teste').flush(corpo, { status, statusText });
+       http.get(url).subscribe({ error: (e) => (erroRecebido = e) });
+       backFalso.expectOne(url).flush(corpo, { status, statusText });
        return erroRecebido;
      }
 
@@ -73,6 +74,27 @@ describe('erroInterceptor', () => {
        expect(mensagem.erro).toHaveBeenCalledWith('Sua sessão expirou. Entre novamente.');
      });
 
+     it('401 no meio do uso: volta para o login com aviso amigavel, mesmo com mensagem do back', () => {
+       chamarEResponder(
+         { status: 401, mensagem: 'E necessario estar autenticado para acessar este recurso.' },
+         401,
+         'Unauthorized',
+       );
+       expect(auth.encerrarSessaoLocal).toHaveBeenCalled();
+       expect(mensagem.erro).toHaveBeenCalledWith('Sua sessão expirou. Entre novamente.');
+     });
+
+     it('401 do login: mostra a mensagem do back e nao encerra sessao', () => {
+       chamarEResponder(
+         { status: 401, mensagem: 'Login ou senha invalidos.' },
+         401,
+         'Unauthorized',
+         '/api/auth/login',
+       );
+       expect(auth.encerrarSessaoLocal).not.toHaveBeenCalled();
+       expect(mensagem.erro).toHaveBeenCalledWith('Login ou senha invalidos.');
+     });
+
      it('403 sem corpo: avisa falta de permissao', () => {
        chamarEResponder(null, 403, 'Forbidden');
        expect(mensagem.erro).toHaveBeenCalledWith('Você não tem permissão para esta ação.');
@@ -104,31 +126,5 @@ describe('erroInterceptor', () => {
     backFalso.expectOne('/api/auth/me').flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(mensagem.erro).not.toHaveBeenCalled();
     expect(auth.encerrarSessaoLocal).not.toHaveBeenCalled();
-     });
-
-     it('403 sem corpo: avisa falta de permissao', () => {
-      chamarEResponder(null, 403, 'Forbidden');
-      expect(mensagem.erro).toHaveBeenCalledWith('Você não tem permissão para esta ação.');
-     });
-
-     it('500 em HTML (Nginx): mostra o texto generico', () => {
-      chamarEResponder('<html>erro</html>', 500, 'Internal Server Error');
-      expect(mensagem.erro).toHaveBeenCalledWith('Ocorreu um erro inesperado. Tente novamente.');
-     });
-
-     it('back fora do ar (status 0): avisa falta de conexao', () => {
-      http.get('/api/teste').subscribe({ error: () => {} });
-      backFalso.expectOne('/api/teste').error(new ProgressEvent('error'));
-      expect(mensagem.erro).toHaveBeenCalledWith('Sem conexão com o servidor. Tente novamente.');
-     });
-
-     it('devolve o erro para a tela, com os campos intactos', () => {
-      const erro = chamarEResponder(
-        { status: 400, mensagem: 'Invalido.', campos: [{ campo: 'sigla', mensagem: 'x' }] },
-        400,
-        'Bad Request',
-      );
-      expect(erro).toBeInstanceOf(HttpErrorResponse);
-      expect((erro as HttpErrorResponse).error.campos).toHaveLength(1);
      });
    });

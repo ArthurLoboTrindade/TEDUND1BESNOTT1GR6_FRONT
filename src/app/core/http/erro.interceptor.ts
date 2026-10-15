@@ -32,7 +32,7 @@ export const erroInterceptor: HttpInterceptorFn = (req, next) => {
 
 function montarMensagem(resposta: HttpErrorResponse): string {
   if (resposta.status === 0) {
-    return SESSAO_EXPIRADA;
+    return 'Sem conexão com o servidor. Tente novamente.';
   }
 
   const corpo = resposta.error as Partial<ErroResponse> | null;
@@ -46,7 +46,7 @@ function montarMensagem(resposta: HttpErrorResponse): string {
   }
 
   if (resposta.status === 401) {
-    return 'Sua sessão expirou. Entre novamente.';
+    return SESSAO_EXPIRADA;
   }
   if (resposta.status === 403) {
     return 'Você não tem permissão para esta ação.';
