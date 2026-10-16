@@ -6,22 +6,27 @@ import{
     withInterceptors,
 } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
-import {vi } from 'vitest';
+import {vi, describe, beforeEach,afterEach, it, expect } from 'vitest';
+import { AuthService } from '../auth/auth.service';
 import {MensagemService} from '../../shared/ui/mensagem.service';
+import { semAvisoDeErro } from './contexto';
 import {erroInterceptor} from './erro.interceptor';
 
 describe('erroInterceptor', () => {
      let http: HttpClient;
      let backFalso: HttpTestingController;
      const mensagem = { erro: vi.fn(), sucesso: vi.fn() };
-     
+     const auth = { encerrarSessaoLocal: vi.fn() };
+
     beforeEach(() => {
        mensagem.erro.mockClear();
+       auth.encerrarSessaoLocal.mockClear();
        TestBed.configureTestingModule({
          providers: [
            provideHttpClient(withInterceptors([erroInterceptor])),
            provideHttpClientTesting(),
            { provide: MensagemService, useValue: mensagem },
+           { provide: AuthService, useValue: auth },
          ],
        });
        http = TestBed.inject(HttpClient);
@@ -30,10 +35,10 @@ describe('erroInterceptor', () => {
 
      afterEach(() => backFalso.verify());
 
-     function chamarEResponder(corpo: object | string | null, status: number, statusText: string): unknown {
+     function chamarEResponder(corpo: object | string | null, status: number, statusText: string, url = '/api/teste'): unknown {
        let erroRecebido: unknown;
-       http.get('/api/teste').subscribe({ error: (e) => (erroRecebido = e) });
-       backFalso.expectOne('/api/teste').flush(corpo, { status, statusText });
+       http.get(url).subscribe({ error: (e) => (erroRecebido = e) });
+       backFalso.expectOne(url).flush(corpo, { status, statusText });
        return erroRecebido;
      }
 
@@ -69,6 +74,27 @@ describe('erroInterceptor', () => {
        expect(mensagem.erro).toHaveBeenCalledWith('Sua sessão expirou. Entre novamente.');
      });
 
+     it('401 no meio do uso: volta para o login com aviso amigavel, mesmo com mensagem do back', () => {
+       chamarEResponder(
+         { status: 401, mensagem: 'E necessario estar autenticado para acessar este recurso.' },
+         401,
+         'Unauthorized',
+       );
+       expect(auth.encerrarSessaoLocal).toHaveBeenCalled();
+       expect(mensagem.erro).toHaveBeenCalledWith('Sua sessão expirou. Entre novamente.');
+     });
+
+     it('401 do login: mostra a mensagem do back e nao encerra sessao', () => {
+       chamarEResponder(
+         { status: 401, mensagem: 'Login ou senha invalidos.' },
+         401,
+         'Unauthorized',
+         '/api/auth/login',
+       );
+       expect(auth.encerrarSessaoLocal).not.toHaveBeenCalled();
+       expect(mensagem.erro).toHaveBeenCalledWith('Login ou senha invalidos.');
+     });
+
      it('403 sem corpo: avisa falta de permissao', () => {
        chamarEResponder(null, 403, 'Forbidden');
        expect(mensagem.erro).toHaveBeenCalledWith('Você não tem permissão para esta ação.');
@@ -93,5 +119,12 @@ describe('erroInterceptor', () => {
        );
        expect(erro).toBeInstanceOf(HttpErrorResponse);
        expect((erro as HttpErrorResponse).error.campos).toHaveLength(1);
+     });
+
+     it('requisicao marcada sem aviso: nao mostra mensagem', () => {
+    http.get('/api/auth/me', { context: semAvisoDeErro() }).subscribe({ error: () => {} });
+    backFalso.expectOne('/api/auth/me').flush(null, { status: 401, statusText: 'Unauthorized' });
+    expect(mensagem.erro).not.toHaveBeenCalled();
+    expect(auth.encerrarSessaoLocal).not.toHaveBeenCalled();
      });
    });

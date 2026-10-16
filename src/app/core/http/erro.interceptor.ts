@@ -1,15 +1,30 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 import { MensagemService } from '../../shared/ui/mensagem.service';
 import { ErroResponse } from '../models/erro.model';
+import { SEM_AVISO_DE_ERRO } from './contexto';
+
+const SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.';
 
 export const erroInterceptor: HttpInterceptorFn = (req, next) => {
   const mensagem = inject(MensagemService);
+  const auth = inject(AuthService);
 
   return next(req).pipe(
     catchError((resposta: HttpErrorResponse) => {
-      mensagem.erro(montarMensagem(resposta));
+      
+      const sessaoExpirada = resposta.status === 401 && !req.url.startsWith('/api/auth/');
+
+      if (sessaoExpirada) {
+        auth.encerrarSessaoLocal();
+      }
+
+      if (!req.context.get(SEM_AVISO_DE_ERRO)) {
+        mensagem.erro(sessaoExpirada ? SESSAO_EXPIRADA : montarMensagem(resposta));
+      }
+
       return throwError(() => resposta);
     }),
   );
@@ -31,7 +46,7 @@ function montarMensagem(resposta: HttpErrorResponse): string {
   }
 
   if (resposta.status === 401) {
-    return 'Sua sessão expirou. Entre novamente.';
+    return SESSAO_EXPIRADA;
   }
   if (resposta.status === 403) {
     return 'Você não tem permissão para esta ação.';
