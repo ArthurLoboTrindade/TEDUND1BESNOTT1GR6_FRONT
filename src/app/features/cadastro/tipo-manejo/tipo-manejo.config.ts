@@ -10,8 +10,8 @@
        { campo: 'status', label: 'Status', tipo: 'status' },
      ],
      campos: [
-       { nome: 'nome', label: 'Nome', tipo: 'texto', obrigatorio: true },
-       { nome: 'descricao', label: 'Descrição', tipo: 'texto' },
+       { nome: 'nome', label: 'Nome', tipo: 'texto', obrigatorio: true, maxLength: 100 },
+       { nome: 'descricao', label: 'Descrição', tipo: 'texto', maxLength: 500 },
      ],
      filtros: [
        { campo: 'nome', label: 'Nome' },
