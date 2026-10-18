@@ -24,6 +24,26 @@
         path: 'pontos',
         loadChildren: () => import('./features/ponto/ponto.routes').then((m) => m.PONTO_ROUTES),
       },
+      {
+        path: 'cadastro/orgaos-gestores',
+        loadChildren: () => import('./features/cadastro/orgao-gestor/orgao-gestor.routes').then((m) => m.ORGAO_GESTOR_ROUTES),
+      },
+      {
+        path: 'cadastro/unidades-conservacao',
+        loadChildren: () => import('./features/cadastro/unidade-conservacao/unidade-conservacao.routes').then((m) => m.UNIDADE_CONSERVACAO_ROUTES),
+      },
+      {
+        path: 'cadastro/areas-manejo',
+        loadChildren: () => import('./features/cadastro/area-manejo/area-manejo.routes').then((m) => m.AREA_MANEJO_ROUTES),
+      },
+      {
+        path: 'acesso/usuarios',
+        loadChildren: () => import('./features/acesso/usuario/usuario.routes').then((m) => m.USUARIO_ROUTES),
+      },
+      {
+        path: 'acesso/fiscais',
+        loadChildren: () => import('./features/acesso/fiscal/fiscal.routes').then((m) => m.FISCAL_ROUTES),
+      },
       // PROVISORIO: pagina inicial ate existir uma por perfil
       { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).paginaInicial()},
       // Itens do menu que ainda nao tem tela
