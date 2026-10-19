@@ -1,0 +1,20 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { PontoMonitoramento } from '../ponto/ponto.model';
+
+export const URL_RELATORIO_PONTOS = '/api/relatorios/colaborador/pontos';
+
+/**
+ * Relatorios em tela, impressos pelo navegador.
+ * O back devolve tudo de uma vez (sem paginacao): "todas as informacoes cadastradas".
+ */
+@Injectable({ providedIn: 'root' })
+export class RelatorioService {
+  private readonly http = inject(HttpClient);
+
+  /** RF46 (parte dos pontos). PENDENTE RN17: o back passa a filtrar pela UC do colaborador. */
+  pontosDoColaborador(): Observable<PontoMonitoramento[]> {
+    return this.http.get<PontoMonitoramento[]>(URL_RELATORIO_PONTOS);
+  }
+}
