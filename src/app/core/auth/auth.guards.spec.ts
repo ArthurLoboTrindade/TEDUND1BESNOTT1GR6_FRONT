@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, provideRouter,Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Perfil } from './perfil';
-import { autenticadoGuard, perfilGuard, visitanteGuard, exigePerfil } from './auth.guards';
+import { autenticadoGuard, perfilGuard, visitanteGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 import { describe, expect, it } from 'vitest';
 
@@ -67,15 +67,5 @@ describe('guards de acesso', () => {
     it('perfilGuard: caminho fora do menu segue (cai em "Em construcao")', () => {
         configurar(['USUARIO']);
         expect(rodar(perfilGuard, '/qualquer-coisa')).toBe(true);
-    });
-    
-    it('exigePerfil: rota fora do shell abre para quem tem o perfil', () => {
-        configurar(['COLABORADOR', 'USUARIO']);
-        expect(rodar(exigePerfil('COLABORADOR'))).toBe(true);
-    });
-
-    it('exigePerfil: sem o perfil, vai para a pagina inicial', () => {
-        configurar(['ADMINISTRADOR']);
-        expect(destino(rodar(exigePerfil('COLABORADOR')))).toBe('/inicio-do-perfil');
     });
 });

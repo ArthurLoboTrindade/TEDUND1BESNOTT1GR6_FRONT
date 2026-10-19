@@ -2,7 +2,6 @@ import { inject } from '@angular/core';
 import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
 import { MENU } from '../../layout/menu';
 import { AuthService } from './auth.service';
-import { Perfil } from './perfil';
 
 export const autenticadoGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
@@ -27,10 +26,3 @@ export const perfilGuard: CanActivateChildFn = (_rota, estado) => {
   }
   return inject(Router).parseUrl(auth.paginaInicial());
 };
-
-export function exigePerfil(...perfis: Perfil[]): CanActivateFn {
-  return () => {
-    const auth = inject(AuthService);
-    return auth.possuiAlgumPerfil(perfis) ? true : inject(Router).parseUrl(auth.paginaInicial());
-  };
-}

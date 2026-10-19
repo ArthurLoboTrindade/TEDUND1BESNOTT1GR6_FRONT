@@ -1,20 +1,13 @@
    import { Routes } from '@angular/router';
-   import { autenticadoGuard, perfilGuard, visitanteGuard, exigePerfil } from './core/auth/auth.guards';
+   import { autenticadoGuard, perfilGuard, visitanteGuard } from './core/auth/auth.guards';
    import { AuthService } from './core/auth/auth.service';
    import { inject } from '@angular/core';
-   
 
    export const routes: Routes = [
     {
      path: 'login',
      canActivate: [visitanteGuard],
      loadComponent: () => import('./features/login/login.component').then((m) => m.LoginComponent),
-    },
-    {
-     path: 'imprimir/relatorios/pontos',
-     canActivate: [autenticadoGuard, exigePerfil('COLABORADOR')],
-     loadComponent: () =>
-       import('./features/relatorio/relatorio-impressao.component').then((m) => m.RelatorioImpressaoComponent),
     },    
     {
      path: '',
@@ -30,11 +23,6 @@
       {
         path: 'pontos',
         loadChildren: () => import('./features/ponto/ponto.routes').then((m) => m.PONTO_ROUTES),
-      },
-      {
-        path: 'relatorios',
-        loadComponent: () =>
-          import('./features/relatorio/relatorios.component').then((m) => m.RelatoriosComponent),
       },
       // PROVISORIO: pagina inicial ate existir uma por perfil
       { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).paginaInicial()},
