@@ -1,19 +1,6 @@
 import { Component, input } from '@angular/core';
 import { PontoMonitoramento } from '../ponto/ponto.model';
-
-const TIPOS: Record<string, string> = {
-  TRILHA_PESQUISA: 'Trilha de pesquisa',
-  TORRE_OBSERVACAO: 'Torre de observação',
-  VIVEIRO_FLORESTAL: 'Viveiro florestal',
-  POSTO_FISCALIZACAO: 'Posto de fiscalização',
-};
-
-const MOTIVOS: Record<string, string> = {
-  MANUTENCAO: 'Manutenção',
-  AREA_EMBARGADA: 'Área embargada',
-  RECUPERACAO_AMBIENTAL: 'Recuperação ambiental',
-  OUTRO: 'Outro',
-};
+import { MOTIVOS_INATIVACAO_PONTO, rotulo, TIPOS_EQUIPAMENTO, TIPOS_PONTO } from '../ponto/ponto.opcoes';
 
 /**
  * Tabela do relatorio de pontos (RF46). HTML simples, sem mat-table, para sair bem na impressao.
@@ -57,7 +44,7 @@ const MOTIVOS: Record<string, string> = {
             <td>
               @for (equipamento of ponto.equipamentos; track $index) {
                 <div>
-                  {{ equipamento.tipo }}
+                  {{ tipoEquipamento(equipamento.tipo) }}
                   @if (equipamento.descricao) {
                     <span>: {{ equipamento.descricao }}</span>
                   }
@@ -94,10 +81,14 @@ export class RelatorioPontosTabelaComponent {
   readonly pontos = input.required<PontoMonitoramento[]>();
 
   protected tipo(valor: string): string {
-    return TIPOS[valor] ?? valor;
+    return rotulo(TIPOS_PONTO, valor);
   }
 
   protected motivo(valor: string): string {
-    return MOTIVOS[valor] ?? valor;
+    return rotulo(MOTIVOS_INATIVACAO_PONTO, valor);
+  }
+
+  protected tipoEquipamento(valor: string): string {
+    return rotulo(TIPOS_EQUIPAMENTO, valor);
   }
 }

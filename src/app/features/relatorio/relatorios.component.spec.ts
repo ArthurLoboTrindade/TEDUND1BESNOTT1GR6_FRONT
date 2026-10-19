@@ -56,6 +56,8 @@ describe('RelatoriosComponent', () => {
     expect(linhas[0].textContent).toContain('REL-T1');
     expect(linhas[0].textContent).toContain('Inativo');
     expect(linhas[0].textContent).toContain('Manutenção');
+    expect(linhas[0].textContent).toContain('Torre de observação');
+    expect(linhas[0].textContent).toContain('Câmera');
     expect(linhas[0].textContent).toContain('Camera de trilha');
     expect(linhas[0].textContent).toContain('Mico-leao-dourado');
   });
