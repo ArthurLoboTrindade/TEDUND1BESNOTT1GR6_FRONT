@@ -11,6 +11,7 @@ export const URL_CSRF = '/api/auth/csrf';
 export const URL_LOGIN = '/api/auth/login';
 export const URL_LOGOUT = '/api/auth/logout';
 export const URL_ME = '/api/auth/me';
+export const URL_SENHA = '/api/auth/senha';
 
 /**
  * Sessao do usuario (RF01, RF02). 
@@ -52,6 +53,10 @@ export class AuthService {
       map(() => undefined),
       tap(() => this.encerrarSessaoLocal()),
     );
+  }
+
+  trocarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
+    return this.http.put<void>(URL_SENHA, { senhaAtual, novaSenha });
   }
 
   encerrarSessaoLocal(): void {
