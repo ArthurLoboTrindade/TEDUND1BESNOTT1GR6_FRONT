@@ -180,4 +180,35 @@
        expect(sema.getAttribute('aria-disabled')).toBe('true');
        backFalso.verify();
      });
+   describe('campo de senha e campo so no cadastro', () => {
+       const CAMPOS_SENHA: CampoConfig[] = [
+         { nome: 'nome', label: 'Nome', tipo: 'texto', obrigatorio: true },
+         { nome: 'senhaInicial', label: 'Senha inicial', tipo: 'senha', obrigatorio: true, minLength: 8, maxLength: 72, somenteNoCadastro: true },
+       ];
+
+       it('senha: esconde o que se digita e avisa o tamanho minimo', () => {
+         const fixture = abrir(null, CAMPOS_SENHA);
+         expect(fixture.nativeElement.querySelector('input[type="password"]')).toBeTruthy();
+         const senha = fixture.componentInstance.form.get('senhaInicial')!;
+         senha.setValue('abc');
+         senha.markAsTouched();
+         fixture.detectChanges();
+         expect(senha.hasError('minlength')).toBe(true);
+         expect(fixture.nativeElement.textContent).toContain('Mínimo de 8 caracteres.');
+       });
+
+       it('somenteNoCadastro: no cadastro aparece e vai no envio exatamente como digitada', () => {
+         const fixture = abrir(null, CAMPOS_SENHA);
+         fixture.componentInstance.form.get('nome')!.setValue('Ana');
+         fixture.componentInstance.form.get('senhaInicial')!.setValue(' Senha@2026 ');
+         expect(fixture.componentInstance.valorParaEnvio()).toEqual({ nome: 'Ana', senhaInicial: ' Senha@2026 ' });
+       });
+
+       it('somenteNoCadastro: na edicao o campo some, nao trava o Salvar e nao vai no envio', () => {
+         const fixture = abrir({ id: 1, nome: 'Ana' }, CAMPOS_SENHA);
+         expect(fixture.nativeElement.querySelector('input[type="password"]')).toBeNull();
+         expect(fixture.componentInstance.form.valid).toBe(true);
+         expect(fixture.componentInstance.valorParaEnvio()).toEqual({ nome: 'Ana' });
+       });
+     });
    });

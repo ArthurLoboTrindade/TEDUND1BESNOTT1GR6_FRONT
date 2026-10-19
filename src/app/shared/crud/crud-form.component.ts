@@ -1,4 +1,4 @@
-      import { Component, inject, input, OnInit, signal } from '@angular/core';
+      import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
    import {
      AbstractControl,
      FormControl,
@@ -69,7 +69,7 @@
      imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule],
      template: `
        <div class="formulario">
-         @for (campo of campos(); track campo.nome) {
+         @for (campo of camposAtivos(); track campo.nome) {
            <mat-form-field appearance="outline" class="campo">
              <mat-label>{{ campo.label }}</mat-label>
              @switch (campo.tipo) {
@@ -92,6 +92,9 @@
                }
                @case ('numero') {
                  <input matInput type="number" [formControl]="controle(campo.nome)" />
+               }
+               @case ('senha') {
+                 <input matInput type="password" autocomplete="new-password" [formControl]="controle(campo.nome)" [attr.maxlength]="campo.maxLength ?? null" />
                }
                @case ('email') {
                  <input matInput type="email" [formControl]="controle(campo.nome)" [attr.maxlength]="campo.maxLength ?? null" />
@@ -121,6 +124,10 @@
    export class CrudFormComponent implements OnInit {
      readonly campos = input.required<CampoConfig[]>();
      readonly valorInicial = input<object | null>(null);
+     /** Campos desta abertura: na edicao some quem e so do cadastro (ex.: senha inicial). */
+     protected readonly camposAtivos = computed(() =>
+       this.campos().filter((campo) => !(campo.somenteNoCadastro && this.valorInicial() !== null)),
+     );
 
      readonly form: Grupo = new FormGroup<Record<string, AbstractControl>>({});
 
@@ -129,7 +136,7 @@
      protected readonly opcoesCarregadas = signal<Record<string, OpcaoCampo[]>>({});
 
      ngOnInit(): void {
-       for (const campo of this.campos()) {
+       for (const campo of this.camposAtivos()) {
          const partes = campo.nome.split('.');
          let grupo = this.form;
          for (const parte of partes.slice(0, -1)) {
@@ -148,12 +155,12 @@
      /** Valor pronto para o back: aninhado, data em ISO, texto sem espacos nas pontas, vazio como null. */
       valorParaEnvio(): Record<string, unknown> {
        const resultado: Record<string, unknown> = {};
-       for (const campo of this.campos()) {
+       for (const campo of this.camposAtivos()) {
          let valor = this.controle(campo.nome).value as unknown;
          if (campo.tipo === 'data') {
            valor = dataParaIso(String(valor ?? ''));
          }
-         if (typeof valor === 'string') {
+         if (typeof valor === 'string' && campo.tipo !== 'senha') { // senha vai exatamente como digitada
            valor = valor.trim();
          }
          if (valor === '') {
@@ -198,6 +205,9 @@
        if (erros['required']) {
          return 'Campo obrigatório.';
        }
+       if (erros['minlength']) {
+         return `Mínimo de ${erros['minlength'].requiredLength} caracteres.`;
+       }
        if (erros['maxlength']) {
          return `Máximo de ${erros['maxlength'].requiredLength} caracteres.`;
        }
@@ -217,6 +227,9 @@
        const validadores: ValidatorFn[] = [];
        if (campo.obrigatorio) {
          validadores.push(Validators.required);
+       }
+       if (campo.minLength) {
+         validadores.push(Validators.minLength(campo.minLength));
        }
        if (campo.maxLength) {
          validadores.push(Validators.maxLength(campo.maxLength));
