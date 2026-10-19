@@ -62,6 +62,11 @@ function fingirAuth(req: HttpRequest<unknown>, erro: unknown): Observable<HttpRe
     sessionStorage.removeItem(CHAVE_SESSAO);
     return responder(204);
   }
+  if (caminho === 'senha') {
+    return sessaoDeTeste()
+      ? responder(204)
+      : naoAutenticado(req, 'E necessario estar autenticado para acessar este recurso.');
+  }
   if (caminho === 'login') {
     const login = ((req.body ?? {}) as { login?: string }).login?.trim().toLowerCase() ?? '';
     const perfis = PERFIS_DE_TESTE[login];

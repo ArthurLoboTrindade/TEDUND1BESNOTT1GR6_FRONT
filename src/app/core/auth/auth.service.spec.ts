@@ -3,8 +3,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
-import { AuthService, URL_CSRF, URL_LOGIN, URL_LOGOUT, URL_ME } from './auth.service';
+import { AuthService, URL_CSRF, URL_LOGIN, URL_LOGOUT, URL_ME, URL_SENHA } from './auth.service';
 import { UsuarioLogado } from './usuario-logado.model';
+
 
 const ADMIN: UsuarioLogado = {
   id: 1,
@@ -104,5 +105,16 @@ describe('AuthService', () => {
     expect(auth.possuiAlgumPerfil(['COLABORADOR'])).toBe(true);
     expect(auth.possuiAlgumPerfil(['USUARIO'])).toBe(true);
     expect(auth.possuiAlgumPerfil(['ADMINISTRADOR'])).toBe(false);
+  });
+  it('trocarSenha: envia PUT com a senha atual e a nova (RF06)', () => {
+    let terminou = false;
+    auth.trocarSenha('Antiga@2026', 'Nova@2026').subscribe(() => (terminou = true));
+
+    const req = backFalso.expectOne(URL_SENHA);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ senhaAtual: 'Antiga@2026', novaSenha: 'Nova@2026' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(terminou).toBe(true);
   });
 });

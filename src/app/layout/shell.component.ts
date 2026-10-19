@@ -10,6 +10,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { map } from 'rxjs';
 import { gruposDoMenu } from './menu';
 import { AuthService } from '../core/auth/auth.service';
+import { MatDialog } from '@angular/material/dialog';
+import { TrocarSenhaDialogComponent } from './trocar-senha-dialog.component';
 
 @Component({
   selector: 'app-shell',
@@ -36,6 +38,10 @@ import { AuthService } from '../core/auth/auth.service';
       @if (!telaPequena()) {
         <span class="usuario">{{ auth.usuario()?.nome }}</span>
       }
+      <button mat-button class="trocar-senha" (click)="trocarSenha()">
+        <mat-icon fontSet="material-symbols-outlined">key</mat-icon>
+        @if (!telaPequena()) { Trocar senha }
+      </button>
       <button mat-button class="sair" (click)="sair()">
         <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
         Sair
@@ -90,9 +96,14 @@ import { AuthService } from '../core/auth/auth.service';
 })
 export class ShellComponent {
   private readonly breakpoints = inject(BreakpointObserver);
+  private readonly dialog = inject(MatDialog);
   protected readonly auth = inject(AuthService);
   protected readonly grupos = computed(() => gruposDoMenu(this.auth.perfis()));
 
+  protected trocarSenha(): void {
+    this.dialog.open(TrocarSenhaDialogComponent, { autoFocus: 'first-tabbable' });
+  }
+  
   /** RNF26: em tela estreita (tablet em pe) o menu vira gaveta por cima do conteudo. */
   protected readonly telaPequena = toSignal(
     this.breakpoints.observe('(max-width: 960px)').pipe(map((resultado) => resultado.matches)),
