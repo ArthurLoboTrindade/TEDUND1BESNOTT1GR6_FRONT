@@ -7,6 +7,8 @@ import { Perfil } from '../core/auth/perfil';
 import { itensDoMenu, MENU } from './menu';
 import { ShellComponent } from './shell.component';
 import { AuthService } from '../core/auth/auth.service';
+import { MatDialog } from '@angular/material/dialog';
+import { TrocarSenhaDialogComponent } from './trocar-senha-dialog.component';
 
 const auth = {
   usuario: signal({ id: 1, nome: 'Fulana', login: 'f@scmaf.local', perfis: [] as Perfil[] }),
@@ -56,5 +58,20 @@ describe('ShellComponent', () => {
     const tela = abrir(['ADMINISTRADOR']);
     tela.querySelector<HTMLButtonElement>('button.sair')!.click();
     expect(auth.logout).toHaveBeenCalled();
+  });
+
+
+  it('botao Trocar senha abre o dialogo (RF06)', () => {
+    const dialog = { open: vi.fn() };
+    TestBed.configureTestingModule({
+      imports: [ShellComponent],
+      providers: [provideRouter([]), { provide: AuthService, useValue: auth }, { provide: MatDialog, useValue: dialog }],
+    });
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('button.trocar-senha').click();
+
+    expect(dialog.open.mock.calls[0][0]).toBe(TrocarSenhaDialogComponent);
   });
 });
