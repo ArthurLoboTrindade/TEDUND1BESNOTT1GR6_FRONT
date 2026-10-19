@@ -15,7 +15,7 @@
        provideHttpClient(
          withInterceptors([
            erroInterceptor,
-           // PROVISORIO: dados fixos so em desenvolvimento (ng serve); remover com o endpoint real
+           // PROVISORIO: login de teste so em desenvolvimento (ng serve), quando o back nao responde
            ...(isDevMode() ? [dadosFixosInterceptor] : []),
          ]),
        ),
