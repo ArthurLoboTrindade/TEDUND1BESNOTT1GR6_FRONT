@@ -15,7 +15,8 @@
      | 'data'
      | 'numero'
      | 'selecao'
-     | 'selecao-multipla';
+     | 'selecao-multipla'
+     | 'senha';
 
    export interface OpcaoCampo {
      valor: string | number;
@@ -34,6 +35,9 @@
      tipo: TipoCampo;
      obrigatorio?: boolean;
      maxLength?: number;
+     minLength?: number;
+     /** So aparece no cadastro (ex.: senha inicial); na edicao some e nao vai ao back. */
+     somenteNoCadastro?: boolean;
      opcoes?: OpcaoCampo[];
      opcoesDe?: OrigemOpcoes; 
    }

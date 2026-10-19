@@ -36,6 +36,10 @@
         loadComponent: () =>
           import('./features/relatorio/relatorios.component').then((m) => m.RelatoriosComponent),
       },
+      {
+        path: 'acesso/usuarios',
+        loadChildren: () => import('./features/acesso/usuario/usuario.routes').then((m) => m.USUARIO_ROUTES),
+      },
       // PROVISORIO: pagina inicial ate existir uma por perfil
       { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).paginaInicial()},
       // Itens do menu que ainda nao tem tela
