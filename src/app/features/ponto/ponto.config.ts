@@ -1,5 +1,6 @@
 import { CrudConfig } from '../../shared/crud/campo-config.model';
 import { PontoMonitoramento } from './ponto.model';
+import { MOTIVOS_INATIVACAO_PONTO, TIPOS_PONTO } from './ponto.opcoes';
 
 // Tela do ponto sobre a base generica (RF32 a RF38).
 // Cadastro e edicao por aqui servem para trilha e viveiro. Torre e posto exigem
@@ -23,12 +24,7 @@ export const PONTO_CONFIG: CrudConfig<PontoMonitoramento> = {
       label: 'Tipo',
       tipo: 'selecao',
       obrigatorio: true,
-      opcoes: [
-        { valor: 'TRILHA_PESQUISA', label: 'Trilha de pesquisa' },
-        { valor: 'VIVEIRO_FLORESTAL', label: 'Viveiro florestal' },
-        { valor: 'TORRE_OBSERVACAO', label: 'Torre de observação' },
-        { valor: 'POSTO_FISCALIZACAO', label: 'Posto de fiscalização' },
-      ],
+      opcoes: TIPOS_PONTO,
     },
     { nome: 'descricao', label: 'Descrição', tipo: 'texto', maxLength: 500 },
     { nome: 'capacidade.valor', label: 'Capacidade máxima', tipo: 'numero', obrigatorio: true },
@@ -51,10 +47,5 @@ export const PONTO_CONFIG: CrudConfig<PontoMonitoramento> = {
     { campo: 'status', label: 'Status', tipo: 'status' },
   ],
   // RF36
-  motivosInativacao: [
-    { valor: 'MANUTENCAO', label: 'Manutenção' },
-    { valor: 'AREA_EMBARGADA', label: 'Área embargada' },
-    { valor: 'RECUPERACAO_AMBIENTAL', label: 'Recuperação ambiental' },
-    { valor: 'OUTRO', label: 'Outro' },
-  ],
+  motivosInativacao: MOTIVOS_INATIVACAO_PONTO,
 };
