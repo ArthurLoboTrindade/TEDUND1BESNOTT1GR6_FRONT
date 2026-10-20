@@ -52,6 +52,10 @@
         path: 'cadastro/unidades-conservacao',
         loadChildren: () => import('./features/cadastro/unidade-conservacao/unidade-conservacao.routes').then((m) => m.UNIDADE_CONSERVACAO_ROUTES),
       },
+      {
+        path: 'cadastro/coordenadorias',
+        loadChildren: () => import('./features/cadastro/coordenadoria/coordenadoria.routes').then((m) => m.COORDENADORIA_ROUTES),
+      },
       // PROVISORIO: pagina inicial ate existir uma por perfil
       { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).paginaInicial()},
       // Itens do menu que ainda nao tem tela
