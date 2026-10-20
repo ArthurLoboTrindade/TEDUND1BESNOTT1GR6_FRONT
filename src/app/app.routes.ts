@@ -44,6 +44,14 @@
         path: 'acesso/fiscais',
         loadChildren: () => import('./features/acesso/fiscal/fiscal.routes').then((m) => m.FISCAL_ROUTES),
       },
+      {
+        path: 'cadastro/orgaos-gestores',
+        loadChildren: () => import('./features/cadastro/orgao-gestor/orgao-gestor.routes').then((m) => m.ORGAO_GESTOR_ROUTES),
+      },
+      {
+        path: 'cadastro/unidades-conservacao',
+        loadChildren: () => import('./features/cadastro/unidade-conservacao/unidade-conservacao.routes').then((m) => m.UNIDADE_CONSERVACAO_ROUTES),
+      },
       // PROVISORIO: pagina inicial ate existir uma por perfil
       { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).paginaInicial()},
       // Itens do menu que ainda nao tem tela
