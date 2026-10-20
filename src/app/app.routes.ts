@@ -32,6 +32,10 @@
         loadChildren: () => import('./features/ponto/ponto.routes').then((m) => m.PONTO_ROUTES),
       },
       {
+        path: 'auditoria',
+        loadComponent: () => import('./features/auditoria/auditoria.component').then((m) => m.AuditoriaComponent),
+      },
+      {
         path: 'relatorios',
         loadComponent: () =>
           import('./features/relatorio/relatorios.component').then((m) => m.RelatoriosComponent),
