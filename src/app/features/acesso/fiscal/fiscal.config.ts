@@ -3,7 +3,6 @@ import { Fiscal } from './fiscal.model';
 
 // RF21 a RF24 sobre /api/fiscais (BACK #33).
 // O e-mail vira o login (nao muda na edicao); senha inicial so no cadastro (RNF08: o back faz o hash).
-// PENDENTE: selecao da UC (RN05) quando /api/unidades-conservacao existir; historico de status (RF25).
 export const FISCAL_CONFIG: CrudConfig<Fiscal> = {
   titulo: 'Fiscais',
   endpoint: '/api/fiscais',
