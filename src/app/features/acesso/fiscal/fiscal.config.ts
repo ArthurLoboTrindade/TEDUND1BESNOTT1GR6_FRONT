@@ -19,6 +19,13 @@ export const FISCAL_CONFIG: CrudConfig<Fiscal> = {
     { nome: 'email', label: 'E-mail (login)', tipo: 'email', obrigatorio: true, maxLength: 120 },
     { nome: 'telefone', label: 'Telefone', tipo: 'telefone' },
     {
+      nome: 'unidadeConservacaoId',
+      label: 'Unidade de conservação',
+      tipo: 'selecao',
+      obrigatorio: true,
+      opcoesDe: { endpoint: '/api/unidades-conservacao', label: 'sigla' },
+    },
+    {
       nome: 'senhaInicial',
       label: 'Senha inicial',
       tipo: 'senha',
