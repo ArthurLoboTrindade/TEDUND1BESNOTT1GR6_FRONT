@@ -38,6 +38,12 @@ describe('MinhasSolicitacoesUsoComponent', () => {
     expect(tela.textContent).toContain('08:00 às 10:00');
   });
 
+  it('aprovada: so aparece o botao de confirmar liberacao (RF51)', () => {
+    const tela = abrir([{ ...BASE, id: 3, status: 'APROVADA' }]);
+    expect(tela.querySelectorAll('button.liberar').length).toBe(1);
+    expect(tela.querySelectorAll('button.editar').length).toBe(0);
+  });
+
   it('sem pedidos: mostra o aviso', () => {
     const tela = abrir([]);
     expect(tela.textContent).toContain('Você ainda não fez nenhuma solicitação de uso.');

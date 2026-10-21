@@ -5,7 +5,7 @@ import { SolicitacaoUso } from './solicitacao-uso.model';
 
 export const URL_SOLICITACOES_USO = '/api/solicitacoes-uso';
 
-/** O back so devolve as solicitacoes do proprio usuario (RN18); a lista nao e paginada. */
+/** Usuario: as proprias solicitacoes (RN18). Colaborador: as pendentes, para aprovar ou reprovar. */
 @Injectable({ providedIn: 'root' })
 export class SolicitacaoUsoService {
   private readonly http = inject(HttpClient);
@@ -24,6 +24,26 @@ export class SolicitacaoUsoService {
 
   cancelar(id: number): Observable<void> {
     return this.http.patch<void>(`${URL_SOLICITACOES_USO}/${id}/cancelar`, {});
+  }
+
+  /** RF51: o usuario confirma que terminou de usar; o ponto volta a DISPONIVEL. */
+  confirmarLiberacao(id: number): Observable<void> {
+    return this.http.patch<void>(`${URL_SOLICITACOES_USO}/${id}/confirmar-liberacao`, {});
+  }
+
+  /** RF39 (colaborador). */
+  pendentes(): Observable<SolicitacaoUso[]> {
+    return this.http.get<SolicitacaoUso[]>(`${URL_SOLICITACOES_USO}/pendentes`);
+  }
+
+  /** RF40: o back trava o ponto, confere RN11/RN12 e deixa o ponto INDISPONIVEL. */
+  aprovar(id: number): Observable<void> {
+    return this.http.patch<void>(`${URL_SOLICITACOES_USO}/${id}/aprovar`, {});
+  }
+
+  /** RF41 + RN14: justificativa obrigatoria. */
+  reprovar(id: number, justificativa: string): Observable<void> {
+    return this.http.patch<void>(`${URL_SOLICITACOES_USO}/${id}/reprovar`, { justificativa });
   }
 }
 

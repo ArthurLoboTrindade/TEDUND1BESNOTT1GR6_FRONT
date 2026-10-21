@@ -10,16 +10,15 @@ import { ROTULOS_STATUS_SOLICITACAO, SolicitacaoUso, StatusSolicitacao } from '.
 import { dataBr, faixaHorario, SolicitacaoUsoService } from './solicitacao-uso.service';
 
 /**
- * RF47 a RF50 (perfil USUARIO): pedir uso de um ponto, ver os proprios pedidos e, enquanto
- * pendentes (RN19), editar ou cancelar. Tela propria: a lista do back nao e paginada e as
- * acoes dependem da situacao do pedido.
+ * RF47 a RF51 (perfil USUARIO): pedir uso de um ponto, ver os proprios pedidos, editar ou
+ * cancelar enquanto pendentes (RN19) e confirmar a liberacao depois de usar (RF51).
  */
 @Component({
   selector: 'app-minhas-solicitacoes-uso',
   imports: [DatePipe, MatButtonModule, MatIconModule],
   template: `
     <h2>Minhas solicitações de uso</h2>
-    <p class="ajuda">Peça o uso de um ponto de monitoramento em um dia e horário. Enquanto o pedido estiver pendente, você pode editar ou cancelar.</p>
+    <p class="ajuda">Peça o uso de um ponto de monitoramento em um dia e horário. Enquanto o pedido estiver pendente, você pode editar ou cancelar. Depois de usar um ponto aprovado, confirme a liberação.</p>
     <div class="barra">
       <button mat-flat-button class="nova" (click)="abrirFormulario()">
         <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
@@ -52,6 +51,12 @@ import { dataBr, faixaHorario, SolicitacaoUsoService } from './solicitacao-uso.s
                   </button>
                   <button mat-icon-button class="cancelar" aria-label="Cancelar solicitação" (click)="cancelar(s)">
                     <mat-icon fontSet="material-symbols-outlined">event_busy</mat-icon>
+                  </button>
+                }
+                @if (s.status === 'APROVADA') {
+                  <button mat-stroked-button class="liberar" (click)="confirmarLiberacao(s)">
+                    <mat-icon fontSet="material-symbols-outlined">task_alt</mat-icon>
+                    Confirmar liberação
                   </button>
                 }
               </td>
@@ -99,22 +104,43 @@ export class MinhasSolicitacoesUsoComponent implements OnInit {
   }
 
   protected cancelar(item: SolicitacaoUso): void {
+    this.confirmarEExecutar(
+      'Cancelar solicitação',
+      `Cancelar o pedido de uso do ponto ${item.pontoSigla} em ${dataBr(item.dataUso)}?`,
+      'Cancelar pedido',
+      () => this.servico.cancelar(item.id),
+      'Solicitação cancelada.',
+    );
+  }
+
+  /** RF51 + RN13: o ponto volta a ficar disponivel. */
+  protected confirmarLiberacao(item: SolicitacaoUso): void {
+    this.confirmarEExecutar(
+      'Confirmar liberação',
+      `Confirmar que você terminou de usar o ponto ${item.pontoSigla}? Ele volta a ficar disponível.`,
+      'Confirmar',
+      () => this.servico.confirmarLiberacao(item.id),
+      'Liberação confirmada. O ponto voltou a ficar disponível.',
+    );
+  }
+
+  private confirmarEExecutar(
+    titulo: string,
+    mensagem: string,
+    textoConfirmar: string,
+    acao: () => import('rxjs').Observable<void>,
+    sucesso: string,
+  ): void {
     this.dialog
-      .open(ConfirmacaoDialogComponent, {
-        data: {
-          titulo: 'Cancelar solicitação',
-          mensagem: `Cancelar o pedido de uso do ponto ${item.pontoSigla} em ${dataBr(item.dataUso)}?`,
-          textoConfirmar: 'Cancelar pedido',
-        },
-      })
+      .open(ConfirmacaoDialogComponent, { data: { titulo, mensagem, textoConfirmar } })
       .afterClosed()
       .subscribe((confirmou) => {
         if (!confirmou) {
           return;
         }
-        this.servico.cancelar(item.id).subscribe({
+        acao().subscribe({
           next: () => {
-            this.mensagem.sucesso('Solicitação cancelada.');
+            this.mensagem.sucesso(sucesso);
             this.recarregar();
           },
           error: () => {}, // o erroInterceptor ja mostrou a mensagem

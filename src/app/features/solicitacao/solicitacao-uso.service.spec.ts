@@ -45,6 +45,35 @@ describe('SolicitacaoUsoService', () => {
     expect(req.request.method).toBe('PATCH');
     req.flush(null);
   });
+
+  it('confirmarLiberacao: PATCH em /{id}/confirmar-liberacao (RF51)', () => {
+    servico.confirmarLiberacao(4).subscribe();
+    const req = backFalso.expectOne('/api/solicitacoes-uso/4/confirmar-liberacao');
+    expect(req.request.method).toBe('PATCH');
+    req.flush(null);
+  });
+
+  it('pendentes: GET em /pendentes (RF39)', () => {
+    servico.pendentes().subscribe();
+    const req = backFalso.expectOne('/api/solicitacoes-uso/pendentes');
+    expect(req.request.method).toBe('GET');
+    req.flush([]);
+  });
+
+  it('aprovar: PATCH em /{id}/aprovar (RF40)', () => {
+    servico.aprovar(4).subscribe();
+    const req = backFalso.expectOne('/api/solicitacoes-uso/4/aprovar');
+    expect(req.request.method).toBe('PATCH');
+    req.flush(null);
+  });
+
+  it('reprovar: PATCH em /{id}/reprovar com a justificativa (RF41)', () => {
+    servico.reprovar(4, 'Ponto em manutencao').subscribe();
+    const req = backFalso.expectOne('/api/solicitacoes-uso/4/reprovar');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ justificativa: 'Ponto em manutencao' });
+    req.flush(null);
+  });
 });
 
 describe('formatos da solicitacao', () => {

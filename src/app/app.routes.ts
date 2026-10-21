@@ -32,6 +32,11 @@
         loadChildren: () => import('./features/ponto/ponto.routes').then((m) => m.PONTO_ROUTES),
       },
       {
+        path: 'solicitacoes/uso',
+        loadComponent: () =>
+          import('./features/solicitacao/solicitacoes-uso-pendentes.component').then((m) => m.SolicitacoesUsoPendentesComponent),
+      },
+      {
         path: 'minhas-solicitacoes/uso',
         loadComponent: () =>
           import('./features/solicitacao/minhas-solicitacoes-uso.component').then((m) => m.MinhasSolicitacoesUsoComponent),
