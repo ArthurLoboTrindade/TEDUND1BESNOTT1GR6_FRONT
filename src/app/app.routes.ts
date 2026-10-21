@@ -37,6 +37,11 @@
           import('./features/solicitacao/solicitacoes-uso-pendentes.component').then((m) => m.SolicitacoesUsoPendentesComponent),
       },
       {
+        path: 'minhas-solicitacoes/instalacao',
+        loadComponent: () =>
+          import('./features/solicitacao/minhas-solicitacoes-instalacao.component').then((m) => m.MinhasSolicitacoesInstalacaoComponent),
+      },
+      {
         path: 'minhas-solicitacoes/uso',
         loadComponent: () =>
           import('./features/solicitacao/minhas-solicitacoes-uso.component').then((m) => m.MinhasSolicitacoesUsoComponent),
