@@ -57,6 +57,10 @@
         loadChildren: () => import('./features/cadastro/unidade-conservacao/unidade-conservacao.routes').then((m) => m.UNIDADE_CONSERVACAO_ROUTES),
       },
       {
+        path: 'cadastro/areas-manejo',
+        loadChildren: () => import('./features/cadastro/area-manejo/area-manejo.routes').then((m) => m.AREA_MANEJO_ROUTES),
+      },
+      {
         path: 'cadastro/coordenadorias',
         loadChildren: () => import('./features/cadastro/coordenadoria/coordenadoria.routes').then((m) => m.COORDENADORIA_ROUTES),
       },
