@@ -57,5 +57,9 @@
      filtros?: FiltroConfig[];
      motivosInativacao?: OpcaoCampo[]; 
      inativacaoComDescricao?:boolean;
+     /** Opcional: adapta o item ao formulario na edicao (ex.: listas viram campos planos). */
+     paraTela?(item: T): object;
+     /** Opcional: adapta o valor do formulario antes de enviar; na edicao recebe o item original. */
+     paraEnvio?(valor: Record<string, unknown>, original: T | null): Record<string, unknown>;
      _entidade?: T; 
    }

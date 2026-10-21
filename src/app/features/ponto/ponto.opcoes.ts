@@ -24,6 +24,11 @@ export const TIPOS_EQUIPAMENTO: OpcaoCampo[] = [
   { valor: 'OUTRO', label: 'Outro' },
 ];
 
+export const TIPOS_LICENCA: OpcaoCampo[] = [
+  { valor: 'SOFTWARE_LIVRE', label: 'Livre' },
+  { valor: 'PROPRIETARIO', label: 'Proprietário' },
+];
+
 export function rotulo(opcoes: OpcaoCampo[], valor: string): string {
   return opcoes.find((opcao) => opcao.valor === valor)?.label ?? valor;
 }
