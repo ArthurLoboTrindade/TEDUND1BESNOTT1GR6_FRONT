@@ -26,6 +26,8 @@ export interface PontoMonitoramento extends EntidadeBase {
   coordenadas: { latitude: number; longitude: number };
   disponibilidade: Disponibilidade;
   motivoInativacao?: string;
+  unidadeConservacaoId?: number;
+  unidadeConservacaoSigla?: string; // RN06: vem pronta do back (o colaborador nao acessa /api/unidades-conservacao)
   equipamentos: Equipamento[];
   softwares: Software[];
 }

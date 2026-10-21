@@ -14,6 +14,7 @@ export const PONTO_CONFIG: CrudConfig<PontoMonitoramento> = {
     { campo: 'nome', label: 'Nome' },
     { campo: 'tipo', label: 'Tipo' },
     { campo: 'disponibilidade', label: 'Disponibilidade' },
+    { campo: 'unidadeConservacaoSigla', label: 'UC' },
     { campo: 'status', label: 'Status', tipo: 'status' },
   ],
   campos: [
