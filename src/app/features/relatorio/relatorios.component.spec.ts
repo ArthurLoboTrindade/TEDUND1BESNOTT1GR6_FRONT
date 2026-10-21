@@ -68,7 +68,7 @@ describe('RelatoriosComponent', () => {
     expect(tela.querySelector('table')).toBeNull();
   });
 
-  it('administrador e usuario: nenhum relatorio disponivel', () => {
+  it('usuario: nenhum relatorio disponivel', () => {
     const tela = abrir(['USUARIO'], [torreInativa()]);
     expect(tela.querySelector('.sem-relatorio')?.textContent).toContain('Nenhum relatório disponível');
     expect(tela.querySelector('table')).toBeNull();
