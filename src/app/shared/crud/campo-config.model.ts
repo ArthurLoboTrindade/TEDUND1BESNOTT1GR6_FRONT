@@ -16,7 +16,8 @@
      | 'numero'
      | 'selecao'
      | 'selecao-multipla'
-     | 'senha';
+     | 'senha'
+     | 'hora'; // HH:mm (input type=time)
 
    export interface OpcaoCampo {
      valor: string | number;
