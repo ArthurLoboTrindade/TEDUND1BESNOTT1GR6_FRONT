@@ -3,7 +3,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SolicitacaoInstalacao } from './solicitacao-instalacao.model';
-import { instalacaoParaEnvio, instalacaoParaTela, SolicitacaoInstalacaoService } from './solicitacao-instalacao.service';
+import {
+  instalacaoParaEnvio,
+  instalacaoParaTela,
+  separarEspecies,
+  SolicitacaoInstalacaoService,
+} from './solicitacao-instalacao.service';
 
 describe('SolicitacaoInstalacaoService', () => {
   let servico: SolicitacaoInstalacaoService;
@@ -45,6 +50,36 @@ describe('SolicitacaoInstalacaoService', () => {
     expect(req.request.method).toBe('PATCH');
     req.flush(null);
   });
+
+  it('pendentes e aprovadas: GET nas filas do colaborador (RF42, RF44)', () => {
+    servico.pendentes().subscribe();
+    servico.aprovadas().subscribe();
+    backFalso.expectOne('/api/solicitacoes-instalacao/pendentes').flush([]);
+    backFalso.expectOne('/api/solicitacoes-instalacao/aprovadas').flush([]);
+  });
+
+  it('aprovar: PATCH em /{id}/aprovar (RF43)', () => {
+    servico.aprovar(4).subscribe();
+    const req = backFalso.expectOne('/api/solicitacoes-instalacao/4/aprovar');
+    expect(req.request.method).toBe('PATCH');
+    req.flush(null);
+  });
+
+  it('reprovar: PATCH em /{id}/reprovar com a justificativa (RF45)', () => {
+    servico.reprovar(4, 'Ponto em manutencao').subscribe();
+    const req = backFalso.expectOne('/api/solicitacoes-instalacao/4/reprovar');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ justificativa: 'Ponto em manutencao' });
+    req.flush(null);
+  });
+
+  it('concluir: PATCH em /{id}/concluir com as especies por software (RF44)', () => {
+    servico.concluir(4, [['Arara-azul'], ['Umidade']]).subscribe();
+    const req = backFalso.expectOne('/api/solicitacoes-instalacao/4/concluir');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ especiesPorSoftware: [['Arara-azul'], ['Umidade']] });
+    req.flush(null);
+  });
 });
 
 const PEDIDO = {
@@ -67,5 +102,10 @@ describe('formulario da instalacao', () => {
     expect(tela.software.nome).toBe('FaunaCam');
     const corpo = instalacaoParaEnvio({ pontoId: 1, equipamentos: ['CAMERA'], software: tela.software }, PEDIDO);
     expect((corpo['softwares'] as unknown[]).length).toBe(2);
+  });
+
+  it('separarEspecies: separa por virgula, apara e ignora vazios', () => {
+    expect(separarEspecies('Arara-azul,  Tucano , ')).toEqual(['Arara-azul', 'Tucano']);
+    expect(separarEspecies('  ')).toEqual([]);
   });
 });

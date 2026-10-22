@@ -6,7 +6,7 @@ import { SolicitacaoInstalacao } from './solicitacao-instalacao.model';
 
 export const URL_SOLICITACOES_INSTALACAO = '/api/solicitacoes-instalacao';
 
-/** O back so devolve as solicitacoes do proprio usuario (RN18); a lista nao e paginada. */
+/** Usuario: os proprios pedidos (RN18). Colaborador: pendentes e aprovadas da UC dele (RN17, filtro no back). */
 @Injectable({ providedIn: 'root' })
 export class SolicitacaoInstalacaoService {
   private readonly http = inject(HttpClient);
@@ -25,6 +25,31 @@ export class SolicitacaoInstalacaoService {
 
   cancelar(id: number): Observable<void> {
     return this.http.patch<void>(`${URL_SOLICITACOES_INSTALACAO}/${id}/cancelar`, {});
+  }
+
+  /** RF42 (colaborador). */
+  pendentes(): Observable<SolicitacaoInstalacao[]> {
+    return this.http.get<SolicitacaoInstalacao[]>(`${URL_SOLICITACOES_INSTALACAO}/pendentes`);
+  }
+
+  /** RF44: aprovadas, aguardando a instalacao. */
+  aprovadas(): Observable<SolicitacaoInstalacao[]> {
+    return this.http.get<SolicitacaoInstalacao[]>(`${URL_SOLICITACOES_INSTALACAO}/aprovadas`);
+  }
+
+  /** RF43. */
+  aprovar(id: number): Observable<void> {
+    return this.http.patch<void>(`${URL_SOLICITACOES_INSTALACAO}/${id}/aprovar`, {});
+  }
+
+  /** RF45 + RN14: justificativa obrigatoria. */
+  reprovar(id: number, justificativa: string): Observable<void> {
+    return this.http.patch<void>(`${URL_SOLICITACOES_INSTALACAO}/${id}/reprovar`, { justificativa });
+  }
+
+  /** RF44: uma lista de especies/atividades por software, na mesma ordem da solicitacao. */
+  concluir(id: number, especiesPorSoftware: string[][]): Observable<void> {
+    return this.http.patch<void>(`${URL_SOLICITACOES_INSTALACAO}/${id}/concluir`, { especiesPorSoftware });
   }
 }
 
@@ -67,4 +92,12 @@ export function instalacaoParaEnvio(valor: Plano, original: SolicitacaoInstalaca
 /** [CAMERA, SENSOR] → "Câmera, Sensor" */
 export function nomesEquipamentos(tipos: string[] | null | undefined): string {
   return tipos?.length ? tipos.map((tipo) => rotulo(TIPOS_EQUIPAMENTO, tipo)).join(', ') : '—';
+}
+
+/** "Arara-azul,  Tucano , " → ["Arara-azul", "Tucano"] */
+export function separarEspecies(texto: string | null | undefined): string[] {
+  return String(texto ?? '')
+    .split(',')
+    .map((especie) => especie.trim())
+    .filter((especie) => especie !== '');
 }
