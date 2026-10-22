@@ -64,6 +64,25 @@
 
      afterEach(() => backFalso.verify());
 
+     it('filtro de selecao com opcoes fixas (RF38): nao busca no back e envia o valor escolhido', async () => {
+       const config: CrudConfig<Teste> = {
+         ...CONFIG,
+         filtros: [{ campo: 'tipo', label: 'Tipo', tipo: 'selecao', opcoes: [{ valor: 'TORRE', label: 'Torre' }, { valor: 'POSTO', label: 'Posto' }] }],
+       };
+       const { fixture, tela } = await abrirComResposta(pagina(ITENS), config);
+
+       (tela.querySelector('.filtros .mat-mdc-select-trigger') as HTMLElement).click();
+       fixture.detectChanges();
+       const opcoes = Array.from(document.querySelectorAll<HTMLElement>('mat-option'));
+       expect(opcoes.map((o) => o.textContent?.trim())).toEqual(['Todos', 'Torre', 'Posto']);
+
+       opcoes[2].click();
+       fixture.detectChanges();
+       (tela.querySelectorAll('.filtros button')[0] as HTMLButtonElement).click();
+
+       backFalso.expectOne('/api/teste?page=0&size=20&tipo=POSTO').flush(pagina([]));
+     });
+
      it('acoesExtras: mostra o botao em cada linha e abre o componente com o item da linha', async () => {
        class Qualquer {}
        const { tela } = await abrirComResposta(pagina(ITENS), { ...CONFIG, acoesExtras: [{ rotulo: 'Histórico', componente: Qualquer }] });

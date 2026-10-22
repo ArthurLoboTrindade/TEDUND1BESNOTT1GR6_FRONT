@@ -47,6 +47,8 @@
    export interface FiltroConfig {
      campo: string;
      label: string;
+     /** Opcoes fixas do filtro de selecao (ex.: tipo do ponto); sem elas, vem do back por opcoesDe. */
+     opcoes?: OpcaoCampo[];
      tipo?: 'texto' | 'status' | 'selecao'; 
      opcoesDe?: OrigemOpcoes;
    }
