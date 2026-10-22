@@ -176,7 +176,9 @@
      ngOnInit(): void {
        this.carregar();
        for (const filtro of this.config().filtros ?? []) {
-         if (filtro.tipo === 'selecao' && filtro.opcoesDe) {
+         if (filtro.tipo === 'selecao' && filtro.opcoes) {
+           this.opcoesFiltro.update((atual) => ({ ...atual, [filtro.campo]: filtro.opcoes ?? [] }));
+         } else if (filtro.tipo === 'selecao' && filtro.opcoesDe) {
            this.carregarOpcoesFiltro(filtro.campo, filtro.opcoesDe);
          }
        }

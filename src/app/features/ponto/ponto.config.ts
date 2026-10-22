@@ -54,6 +54,7 @@ export const PONTO_CONFIG: CrudConfig<PontoMonitoramento> = {
   filtros: [
     { campo: 'sigla', label: 'Sigla' },
     { campo: 'nome', label: 'Nome' },
+    { campo: 'tipo', label: 'Tipo', tipo: 'selecao', opcoes: TIPOS_PONTO }, // RF38
     { campo: 'status', label: 'Status', tipo: 'status' },
   ],
   // RF36
