@@ -63,6 +63,7 @@ export class SolicitacaoInstalacaoDialogComponent {
     const pedido$ = item ? this.servico.editar(item.id, corpo) : this.servico.criar(corpo);
 
     this.salvando.set(true);
+    this.ref.disableClose = true; // Esc e clique fora nao fecham enquanto salva
     pedido$.subscribe({
       next: () => {
         this.mensagem.sucesso(item ? 'Solicitação atualizada.' : 'Solicitação enviada.');
@@ -70,6 +71,7 @@ export class SolicitacaoInstalacaoDialogComponent {
       },
       error: (erro: HttpErrorResponse) => {
         this.salvando.set(false);
+        this.ref.disableClose = false;
         const campos = (erro.error as Partial<ErroResponse> | null)?.campos;
         if (campos?.length) {
           formulario.aplicarErrosDoServidor(campos);

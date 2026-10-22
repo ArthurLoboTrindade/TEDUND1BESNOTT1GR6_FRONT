@@ -102,12 +102,16 @@ export class TrocarSenhaDialogComponent {
     const { senhaAtual, novaSenha } = this.form.getRawValue();
 
     this.salvando.set(true);
+    this.ref.disableClose = true; // Esc e clique fora nao fecham enquanto salva
     this.auth.trocarSenha(senhaAtual, novaSenha).subscribe({
       next: () => {
         this.mensagem.sucesso('Senha alterada.');
         this.ref.close(true);
       },
-      error: () => this.salvando.set(false),
+      error: () => {
+        this.salvando.set(false);
+        this.ref.disableClose = false;
+      },
     });
   }
 }
