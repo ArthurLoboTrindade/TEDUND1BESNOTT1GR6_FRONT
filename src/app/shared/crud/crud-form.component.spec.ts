@@ -151,6 +151,12 @@
         expect(fixture.nativeElement.textContent).toContain('ja cadastrado');
      });
      
+     it('erro do back numa lista (softwares[0].urlDownload) marca o campo do primeiro item', () => {
+       const fixture = abrir(null, [{ nome: 'software.urlDownload', label: 'URL', tipo: 'texto' }]);
+       fixture.componentInstance.aplicarErrosDoServidor([{ campo: 'softwares[0].urlDownload', mensagem: 'deve comecar com http:// ou https://' }]);
+       expect(fixture.componentInstance.form.get('software.urlDownload')!.hasError('servidor')).toBe(true);
+     });
+
      it('opcoesDe: busca as opcoes no back ao abrir e mostra no select', async () => {
        const fixture = abrir(null, CAMPOS_COM_ORIGEM);
        const backFalso = TestBed.inject(HttpTestingController);

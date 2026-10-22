@@ -48,6 +48,11 @@
      atual[partes[partes.length - 1]] = valor;
    }
 
+   /** "softwares[0].urlDownload" → "software.urlDownload": o formulario mostra o primeiro item de uma lista num grupo no singular. */
+   function primeiroDaLista(caminho: string): string {
+     return caminho.replace(/^(\w+?)s\[0\]\./, '$1.');
+   }
+
    function valorParaTela(campo: CampoConfig, valor: unknown): unknown {
      switch (campo.tipo) {
        case 'data':
@@ -174,7 +179,7 @@
           /** Marca em cada campo o erro devolvido pelo back (ErroResponse.campos). */
       aplicarErrosDoServidor(campos: CampoInvalido[]): void {
        for (const { campo, mensagem } of campos) {
-         const controle = this.form.get(campo);
+         const controle = this.form.get(campo) ?? this.form.get(primeiroDaLista(campo));
          if (controle) {
            controle.setErrors({ ...(controle.errors ?? {}), servidor: mensagem });
            controle.markAsTouched();
