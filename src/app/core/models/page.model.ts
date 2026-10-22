@@ -1,5 +1,5 @@
-   // Formato PROVISORIO, proposto a Eduarda e Yasmin em 04/10.
-   // Quando o PageResponse do back for definido, ajustar so este arquivo.
+   // Espelho do PageResponse do back (core/web/dto/PageResponse.java).
+   // Se o formato do back mudar, ajustar so este arquivo.
    export interface Pagina<T> {
      conteudo: T[];
      pagina: number;

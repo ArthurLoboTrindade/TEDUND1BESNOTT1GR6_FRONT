@@ -6,7 +6,7 @@
    import { OpcaoCampo, OrigemOpcoes } from './campo-config.model';
 
    export const TAMANHO_PAGINA_PADRAO = 20; // RNF29
-   export const TAMANHO_LISTA_OPCOES = 200; // PROVISORIO: OAG, UC e tipos sao poucos; rever com o PageResponse
+   export const TAMANHO_LISTA_OPCOES = 200; // listas de opcoes (OAG, UC, tipos): sao poucos registros, cabem numa pagina
    
    export type Filtros = Record<string, string | number | boolean | null | undefined>;
 
@@ -15,7 +15,7 @@
      descricao?: string; // RF23: fiscal exige motivo e descricao; RF36: ponto so motivo
    }
 
-   // Endpoints PROVISORIOS, propostos a Eduarda e Yasmin em 04/10 (BaseController).
+   // Endpoints do BaseController do back (CORE-2).
    @Injectable({ providedIn: 'root' })
    export class CrudService {
      private readonly http = inject(HttpClient);
