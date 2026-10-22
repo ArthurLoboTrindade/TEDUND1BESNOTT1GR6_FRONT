@@ -56,6 +56,15 @@
        (fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement).click();
      }
 
+     it('paraEnvio da configuracao ajusta o corpo antes do POST', () => {
+       const fixture = abrir({ config: { ...CONFIG, paraEnvio: (valor) => ({ ...valor, extra: 1 }) } });
+       preencherNome(fixture, 'Alfa');
+       clicarSalvar(fixture);
+       const req = backFalso.expectOne('/api/teste');
+       expect(req.request.body).toEqual({ nome: 'Alfa', contato: { email: null }, extra: 1 });
+       req.flush({});
+     });
+
      it('cadastro: titulo "Novo"', () => {
        const fixture = abrir({ config: CONFIG });
        expect(fixture.nativeElement.textContent).toContain('Novo — Testes');

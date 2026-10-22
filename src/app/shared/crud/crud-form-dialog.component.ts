@@ -20,7 +20,7 @@
      template: `
        <h2 mat-dialog-title>{{ dados.item ? 'Editar' : 'Novo' }} — {{ dados.config.titulo }}</h2>
        <mat-dialog-content>
-         <app-crud-form [campos]="dados.config.campos" [valorInicial]="dados.item ?? null" />
+         <app-crud-form [campos]="dados.config.campos" [valorInicial]="inicial" />
        </mat-dialog-content>
        <mat-dialog-actions align="end">
          <button mat-button [mat-dialog-close]="false" [disabled]="salvando()">Cancelar</button>
@@ -37,6 +37,10 @@
      protected readonly formulario = viewChild.required(CrudFormComponent);
      protected readonly salvando = signal(false);
 
+     /** Na edicao, a configuracao pode adaptar o item ao formulario (paraTela). */
+     protected readonly inicial: object | null =
+       this.dados.item && this.dados.config.paraTela ? this.dados.config.paraTela(this.dados.item) : (this.dados.item ?? null);
+
      protected salvar(): void {
        const formulario = this.formulario();
        formulario.form.markAllAsTouched();
@@ -46,7 +50,8 @@
 
        const { endpoint } = this.dados.config;
        const item = this.dados.item;
-       const corpo = formulario.valorParaEnvio();
+       const valor = formulario.valorParaEnvio();
+       const corpo = this.dados.config.paraEnvio ? this.dados.config.paraEnvio(valor, item ?? null) : valor;
        const pedido$ = item
          ? this.crud.atualizar(endpoint, item.id, corpo)
          : this.crud.criar(endpoint, corpo);
