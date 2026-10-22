@@ -17,6 +17,12 @@
        import('./features/relatorio/relatorio-impressao.component').then((m) => m.RelatorioImpressaoComponent),
     },
     {
+     path: 'imprimir/relatorios/solicitacoes-avaliadas',
+     canActivate: [autenticadoGuard, exigePerfil('COLABORADOR')],
+     loadComponent: () =>
+       import('./features/relatorio/relatorio-solicitacoes-impressao.component').then((m) => m.RelatorioSolicitacoesImpressaoComponent),
+    },
+    {
      path: 'imprimir/relatorios/hierarquia',
      canActivate: [autenticadoGuard, exigePerfil('ADMINISTRADOR')],
      data: { relatorio: 'hierarquia' },
