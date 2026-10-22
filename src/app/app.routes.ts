@@ -15,7 +15,21 @@
      canActivate: [autenticadoGuard, exigePerfil('COLABORADOR')],
      loadComponent: () =>
        import('./features/relatorio/relatorio-impressao.component').then((m) => m.RelatorioImpressaoComponent),
-    },    
+    },
+    {
+     path: 'imprimir/relatorios/hierarquia',
+     canActivate: [autenticadoGuard, exigePerfil('ADMINISTRADOR')],
+     data: { relatorio: 'hierarquia' },
+     loadComponent: () =>
+       import('./features/relatorio/relatorio-admin-impressao.component').then((m) => m.RelatorioAdminImpressaoComponent),
+    },
+    {
+     path: 'imprimir/relatorios/fiscais',
+     canActivate: [autenticadoGuard, exigePerfil('ADMINISTRADOR')],
+     data: { relatorio: 'fiscais' },
+     loadComponent: () =>
+       import('./features/relatorio/relatorio-admin-impressao.component').then((m) => m.RelatorioAdminImpressaoComponent),
+    },        
     {
      path: '',
      canActivate: [autenticadoGuard],

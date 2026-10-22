@@ -68,13 +68,10 @@ describe('RelatoriosComponent', () => {
     expect(tela.querySelector('table')).toBeNull();
   });
 
-  it('administrador e usuario: nenhum relatorio disponivel', () => {
-    for (const perfil of ['ADMINISTRADOR', 'USUARIO'] as Perfil[]) {
-      TestBed.resetTestingModule();
-      const tela = abrir([perfil], [torreInativa()]);
-      expect(tela.querySelector('.sem-relatorio')?.textContent).toContain('Nenhum relatório disponível');
-      expect(tela.querySelector('table')).toBeNull();
-    }
+  it('usuario: nenhum relatorio disponivel', () => {
+    const tela = abrir(['USUARIO'], [torreInativa()]);
+    expect(tela.querySelector('.sem-relatorio')?.textContent).toContain('Nenhum relatório disponível');
+    expect(tela.querySelector('table')).toBeNull();
   });
 
   it('o link Imprimir abre a pagina de impressao numa aba nova', () => {

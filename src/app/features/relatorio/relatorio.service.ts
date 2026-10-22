@@ -2,8 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PontoMonitoramento } from '../ponto/ponto.model';
+import { RelatorioFiscais, RelatorioHierarquico } from './relatorio-admin.model';
 
 export const URL_RELATORIO_PONTOS = '/api/relatorios/colaborador/pontos';
+export const URL_RELATORIO_HIERARQUIA = '/api/relatorios/administrador/hierarquia';
+export const URL_RELATORIO_FISCAIS = '/api/relatorios/administrador/fiscais';
 
 /**
  * Relatorios em tela, impressos pelo navegador.
@@ -16,5 +19,15 @@ export class RelatorioService {
   /** RF46 (parte dos pontos). PENDENTE RN17: o back passa a filtrar pela UC do colaborador. */
   pontosDoColaborador(): Observable<PontoMonitoramento[]> {
     return this.http.get<PontoMonitoramento[]>(URL_RELATORIO_PONTOS);
+  }
+  
+  /** RF30 + RN24 (administrador). */
+  hierarquia(): Observable<RelatorioHierarquico> {
+    return this.http.get<RelatorioHierarquico>(URL_RELATORIO_HIERARQUIA);
+  }
+
+  /** RF31 + RN24 (administrador). */
+  fiscais(): Observable<RelatorioFiscais> {
+    return this.http.get<RelatorioFiscais>(URL_RELATORIO_FISCAIS);
   }
 }

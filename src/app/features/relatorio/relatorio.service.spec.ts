@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { describe, expect, it } from 'vitest';
-import { RelatorioService, URL_RELATORIO_PONTOS } from './relatorio.service';
+import { RelatorioService, URL_RELATORIO_PONTOS, URL_RELATORIO_FISCAIS, URL_RELATORIO_HIERARQUIA } from './relatorio.service';
 
 describe('RelatorioService', () => {
   it('busca os pontos do colaborador com um GET na rota do relatorio', () => {
@@ -17,6 +17,32 @@ describe('RelatorioService', () => {
     expect(req.request.method).toBe('GET');
     expect(URL_RELATORIO_PONTOS).toBe('/api/relatorios/colaborador/pontos');
     expect(recebidos).toEqual([]);
+    http.verify();
+  });
+  
+  it('RF30: GET na rota da hierarquia do administrador', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(RelatorioService).hierarquia().subscribe();
+    const req = http.expectOne(URL_RELATORIO_HIERARQUIA);
+    req.flush({ emitidoPor: 'Admin', emitidoEm: '2026-10-21T18:00:00', orgaos: [] });
+
+    expect(req.request.method).toBe('GET');
+    expect(URL_RELATORIO_HIERARQUIA).toBe('/api/relatorios/administrador/hierarquia');
+    http.verify();
+  });
+
+  it('RF31: GET na rota dos fiscais do administrador', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(RelatorioService).fiscais().subscribe();
+    const req = http.expectOne(URL_RELATORIO_FISCAIS);
+    req.flush({ emitidoPor: 'Admin', emitidoEm: '2026-10-21T18:00:00', fiscais: [] });
+
+    expect(req.request.method).toBe('GET');
+    expect(URL_RELATORIO_FISCAIS).toBe('/api/relatorios/administrador/fiscais');
     http.verify();
   });
 });
