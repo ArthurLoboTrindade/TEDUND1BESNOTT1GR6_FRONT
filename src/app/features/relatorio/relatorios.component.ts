@@ -15,7 +15,7 @@ export const ROTA_IMPRESSAO_HIERARQUIA = '/imprimir/relatorios/hierarquia';
 export const ROTA_IMPRESSAO_FISCAIS = '/imprimir/relatorios/fiscais';
 /**
  * Tela "Relatorios" do menu (os tres perfis). Por enquanto so o colaborador tem relatorio (RF46).
- * PENDENTE: RF30 e RF31 (administrador) e RF55 (usuario), nos proximos cards.
+ * PENDENTE: RF46 completo (REL-004) e RF55 do usuario (REL-005).
  */
 @Component({
   selector: 'app-relatorios',
@@ -83,8 +83,8 @@ export class RelatoriosComponent implements OnInit {
   protected readonly colaborador = this.auth.possuiAlgumPerfil(['COLABORADOR']);
   protected readonly administrador = this.auth.possuiAlgumPerfil(['ADMINISTRADOR']);
   protected readonly rotaImpressao = ROTA_IMPRESSAO_PONTOS;
-  protected readonly rotaHierarquia = ROTA_IMPRESSAO_HIERARQUIA
-  protected readonly rotaFiscais = ROTA_IMPRESSAO_FISCAIS
+  protected readonly rotaHierarquia = ROTA_IMPRESSAO_HIERARQUIA;
+  protected readonly rotaFiscais = ROTA_IMPRESSAO_FISCAIS;
   protected readonly pontos = signal<PontoMonitoramento[]>([]);
   protected readonly carregando = signal(false);
   protected readonly hierarquia = signal<RelatorioHierarquico | null>(null);
@@ -96,12 +96,12 @@ export class RelatoriosComponent implements OnInit {
   ngOnInit(): void {
     // O erro aparece pelo erroInterceptor; a tela so sai do "Carregando".    
     if (this.colaborador) {
-        this.carregando.set(true);
-        this.relatorios.pontosDoColaborador().subscribe({
-          next: (pontos) => {
+      this.carregando.set(true);
+      this.relatorios.pontosDoColaborador().subscribe({
+        next: (pontos) => {
           this.pontos.set(pontos);
-            this.carregando.set(false);
-          },
+          this.carregando.set(false);
+        },
         error: () => this.carregando.set(false),
       });
     }
