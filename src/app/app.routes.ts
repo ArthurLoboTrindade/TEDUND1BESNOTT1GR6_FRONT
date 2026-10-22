@@ -19,6 +19,14 @@
     {
      path: 'imprimir/relatorios/solicitacoes-avaliadas',
      canActivate: [autenticadoGuard, exigePerfil('COLABORADOR')],
+     data: { relatorio: 'avaliadas' },
+     loadComponent: () =>
+       import('./features/relatorio/relatorio-solicitacoes-impressao.component').then((m) => m.RelatorioSolicitacoesImpressaoComponent),
+    },
+    {
+     path: 'imprimir/relatorios/minhas-solicitacoes',
+     canActivate: [autenticadoGuard, exigePerfil('USUARIO')],
+     data: { relatorio: 'minhas' },
      loadComponent: () =>
        import('./features/relatorio/relatorio-solicitacoes-impressao.component').then((m) => m.RelatorioSolicitacoesImpressaoComponent),
     },

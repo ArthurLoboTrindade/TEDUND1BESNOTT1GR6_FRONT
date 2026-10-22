@@ -1,6 +1,7 @@
 import { dataBr, faixaHorario } from '../solicitacao/solicitacao-uso.service';
 import { nomesEquipamentos } from '../solicitacao/solicitacao-instalacao.service';
 import { ROTULOS_STATUS_SOLICITACAO, StatusSolicitacao } from '../solicitacao/solicitacao-uso.model';
+import { EmissaoRelatorio } from './relatorio-admin.model';
 
 // RF46 (colaborador) e RF55 (usuario): uma solicitacao de uso ou de instalacao no relatorio.
 // Mesmos nomes do SolicitacaoRelatorioLinha do back.
@@ -19,6 +20,11 @@ export interface SolicitacaoRelatorioLinha {
   justificativa: string | null;
   dataSolicitacao: string;
   dataAvaliacao: string | null;
+}
+
+// RF55 + RN24: as solicitacoes do usuario com o emissor e a data e hora (RelatorioSolicitacoesResponse do back).
+export interface RelatorioSolicitacoes extends EmissaoRelatorio {
+  solicitacoes: SolicitacaoRelatorioLinha[];
 }
 
 export function tipoSolicitacao(linha: SolicitacaoRelatorioLinha): string {

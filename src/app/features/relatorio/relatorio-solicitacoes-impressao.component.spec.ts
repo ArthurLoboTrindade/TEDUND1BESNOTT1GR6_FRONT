@@ -1,15 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RelatorioSolicitacoesImpressaoComponent } from './relatorio-solicitacoes-impressao.component';
-import { SOLICITACOES_AVALIADAS } from './relatorio-solicitacoes.fixtures';
-import { SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
+import { ActivatedRoute } from '@angular/router';
+import { RelatorioSolicitacoesImpressaoComponent, TipoRelatorioSolicitacoes } from './relatorio-solicitacoes-impressao.component';
+import { RELATORIO_MINHAS, SOLICITACOES_AVALIADAS } from './relatorio-solicitacoes.fixtures';
+import { RelatorioSolicitacoes, SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
 import { RelatorioService } from './relatorio.service';
 
-function abrir(resposta: Observable<SolicitacaoRelatorioLinha[]>): HTMLElement {
+function abrir(resposta: Observable<SolicitacaoRelatorioLinha[] | RelatorioSolicitacoes>, relatorio: TipoRelatorioSolicitacoes = 'avaliadas'): HTMLElement {
   TestBed.configureTestingModule({
     imports: [RelatorioSolicitacoesImpressaoComponent],
-    providers: [{ provide: RelatorioService, useValue: { solicitacoesDoColaborador: () => resposta } }],
+    providers: [
+      { provide: ActivatedRoute, useValue: { snapshot: { data: { relatorio } } } },
+      {
+        provide: RelatorioService,
+        useValue: {
+          solicitacoesDoColaborador: () => (relatorio === 'avaliadas' ? resposta : throwError(() => new Error('rota errada'))),
+          solicitacoesDoUsuario: () => (relatorio === 'minhas' ? resposta : throwError(() => new Error('rota errada'))),
+        },
+      },
+    ],
   });
   const fixture = TestBed.createComponent(RelatorioSolicitacoesImpressaoComponent);
   fixture.detectChanges();
@@ -26,6 +36,7 @@ describe('RelatorioSolicitacoesImpressaoComponent', () => {
     const tela = abrir(of(SOLICITACOES_AVALIADAS));
 
     expect(tela.querySelectorAll('tr.solicitacao').length).toBe(3);
+    expect(tela.querySelector('.emissao')).toBeNull();
     await esperar();
     expect(imprimir).toHaveBeenCalledTimes(1);
   });
@@ -37,5 +48,18 @@ describe('RelatorioSolicitacoesImpressaoComponent', () => {
     await esperar();
     expect(tela.querySelector('.erro')?.textContent).toContain('Não foi possível carregar');
     expect(imprimir).not.toHaveBeenCalled();
+  });
+
+  it('RF55: "minhas" busca as do usuario, sem a coluna do solicitante', async () => {
+    const imprimir = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const tela = abrir(of(RELATORIO_MINHAS), 'minhas');
+
+    expect(tela.querySelector('h1')?.textContent).toContain('minhas solicitações');
+    expect(tela.querySelector('.emissao')?.textContent).toContain('Emitido por Usuario de teste em 22/10/2026 11:15');
+    expect(tela.querySelectorAll('tr.solicitacao').length).toBe(2);
+    expect(tela.querySelector('thead')?.textContent).not.toContain('Solicitante');
+    expect(tela.querySelector('thead')?.textContent).toContain('Solicitada em');
+    await esperar();
+    expect(imprimir).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,21 +1,36 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { map, Observable } from 'rxjs';
+import { EmissaoRelatorio } from './relatorio-admin.model';
 import { RelatorioSolicitacoesTabelaComponent } from './relatorio-solicitacoes-tabela.component';
 import { SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
 import { RelatorioService } from './relatorio.service';
 
+/** "avaliadas": RF46 do colaborador. "minhas": RF55 do usuario. Vem do "data" da rota. */
+export type TipoRelatorioSolicitacoes = 'avaliadas' | 'minhas';
+
 /**
- * Impressao das solicitacoes avaliadas pelo colaborador: busca, mostra e chama a impressao do navegador.
+ * Impressao dos relatorios de solicitacoes: busca, mostra e chama a impressao do navegador.
  */
 @Component({
   selector: 'app-relatorio-solicitacoes-impressao',
-  imports: [RelatorioSolicitacoesTabelaComponent],
+  imports: [DatePipe, RelatorioSolicitacoesTabelaComponent],
   template: `
     <main class="pagina">
-      <h1>Relatório de solicitações avaliadas</h1>
+      <h1>{{ minhas ? 'Relatório das minhas solicitações' : 'Relatório de solicitações avaliadas' }}</h1>
       @if (erro()) {
         <p class="erro">Não foi possível carregar o relatório.</p>
       } @else if (linhas(); as lista) {
-        <app-relatorio-solicitacoes-tabela [linhas]="lista" vazio="Nenhuma solicitação avaliada." />
+        @if (emissao(); as e) {
+          <p class="emissao">Emitido por {{ e.emitidoPor }} em {{ e.emitidoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+        }
+        @if (minhas) {
+          <app-relatorio-solicitacoes-tabela [linhas]="lista" [mostrarSolicitante]="false"
+            [mostrarDataSolicitacao]="true" vazio="Nenhuma solicitação feita." />
+        } @else {
+          <app-relatorio-solicitacoes-tabela [linhas]="lista" vazio="Nenhuma solicitação avaliada." />
+        }
         <button type="button" class="nao-imprimir" (click)="imprimir()">Imprimir</button>
       } @else {
         <p>Carregando...</p>
@@ -34,11 +49,22 @@ import { RelatorioService } from './relatorio.service';
 })
 export class RelatorioSolicitacoesImpressaoComponent implements OnInit {
   private readonly relatorios = inject(RelatorioService);
+  protected readonly minhas =
+    (inject(ActivatedRoute).snapshot.data['relatorio'] as TipoRelatorioSolicitacoes) === 'minhas';
   protected readonly linhas = signal<SolicitacaoRelatorioLinha[] | null>(null);
+  protected readonly emissao = signal<EmissaoRelatorio | null>(null);
   protected readonly erro = signal(false);
 
   ngOnInit(): void {
-    this.relatorios.solicitacoesDoColaborador().subscribe({
+    const busca: Observable<SolicitacaoRelatorioLinha[]> = this.minhas
+      ? this.relatorios.solicitacoesDoUsuario().pipe(
+          map((r) => {
+            this.emissao.set({ emitidoPor: r.emitidoPor, emitidoEm: r.emitidoEm });
+            return r.solicitacoes;
+          }),
+        )
+      : this.relatorios.solicitacoesDoColaborador();
+    busca.subscribe({
       next: (linhas) => {
         this.linhas.set(linhas);
         // Espera a tabela aparecer na tela antes de abrir a impressao.

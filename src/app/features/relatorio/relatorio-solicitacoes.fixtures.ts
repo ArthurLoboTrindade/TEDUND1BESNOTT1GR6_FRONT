@@ -1,6 +1,6 @@
-import { SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
+import { RelatorioSolicitacoes, SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
 
-/** Dados de teste dos relatorios de solicitacoes (RF46; o RF55 reaproveita). */
+/** Dados de teste dos relatorios de solicitacoes (RF46 e RF55). */
 export const SOLICITACOES_AVALIADAS: SolicitacaoRelatorioLinha[] = [
   {
     id: 4, tipo: 'USO', pontoSigla: 'P-REL4A', solicitanteNome: 'Usuario de teste',
@@ -21,3 +21,26 @@ export const SOLICITACOES_AVALIADAS: SolicitacaoRelatorioLinha[] = [
     dataSolicitacao: '2026-10-21T23:10:00', dataAvaliacao: '2026-10-21T23:11:00',
   },
 ];
+
+/** RF55: as do usuario logado, em todos os status. */
+export const MINHAS_SOLICITACOES: SolicitacaoRelatorioLinha[] = [
+  {
+    id: 12, tipo: 'USO', pontoSigla: 'P-REL5A', solicitanteNome: 'Usuario de teste',
+    dataUso: '2027-08-02', horaInicio: '09:00:00', horaFim: '10:00:00', equipamentos: [], softwares: [],
+    status: 'PENDENTE', resultado: null, justificativa: null,
+    dataSolicitacao: '2026-10-22T10:00:00', dataAvaliacao: null,
+  },
+  {
+    id: 11, tipo: 'USO', pontoSigla: 'P-REL5A', solicitanteNome: 'Usuario de teste',
+    dataUso: '2027-08-01', horaInicio: '07:00:00', horaFim: '08:00:00', equipamentos: [], softwares: [],
+    status: 'REPROVADA', resultado: 'REPROVADA', justificativa: 'Area em manutencao',
+    dataSolicitacao: '2026-10-22T09:00:00', dataAvaliacao: '2026-10-22T09:30:00',
+  },
+];
+
+/** RF55 + RN24: a resposta inteira do back, com o emissor. */
+export const RELATORIO_MINHAS: RelatorioSolicitacoes = {
+  emitidoPor: 'Usuario de teste',
+  emitidoEm: '2026-10-22T11:15:00',
+  solicitacoes: MINHAS_SOLICITACOES,
+};
