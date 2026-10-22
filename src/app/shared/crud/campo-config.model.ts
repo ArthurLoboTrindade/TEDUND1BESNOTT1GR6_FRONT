@@ -1,3 +1,4 @@
+   import { Type } from '@angular/core';
    import { EntidadeBase } from '../../core/models/entidade-base.model';
 
    export type TipoColuna = 'texto' | 'status' | 'data';
@@ -50,12 +51,20 @@
      opcoesDe?: OrigemOpcoes;
    }
 
+   /** Botao extra em cada linha da tabela: abre o componente num dialogo com { item } (ex.: Historico do fiscal). */
+   export interface AcaoExtraConfig {
+     rotulo: string;
+     componente: Type<unknown>;
+     largura?: string;
+   }
+
    export interface CrudConfig<T extends EntidadeBase> {
      titulo: string;
      endpoint: string;
      colunas: ColunaConfig[];
      campos: CampoConfig[];
      filtros?: FiltroConfig[];
+     acoesExtras?: AcaoExtraConfig[];
      motivosInativacao?: OpcaoCampo[]; 
      inativacaoComDescricao?:boolean;
      /** Opcional: adapta o item ao formulario na edicao (ex.: listas viram campos planos). */

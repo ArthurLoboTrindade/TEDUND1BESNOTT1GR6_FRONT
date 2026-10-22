@@ -12,7 +12,7 @@
    import { MensagemService } from '../ui/mensagem.service';
    import { ConfirmacaoDialogComponent, DadosConfirmacao } from '../ui/confirmacao-dialog.component';
    import { DadosInativarDialog, InativarDialogComponent } from '../ui/inativar-dialog.component';
-   import { CrudConfig, OpcaoCampo, OrigemOpcoes } from './campo-config.model';
+   import { AcaoExtraConfig, CrudConfig, OpcaoCampo, OrigemOpcoes } from './campo-config.model';
    import { CrudService, DadosInativacao, Filtros, TAMANHO_PAGINA_PADRAO } from './crud.service';
    import { PaginadorPtBr } from '../ui/paginador-pt-br';
 
@@ -106,6 +106,9 @@
                <button mat-button (click)="reativar(item)">Reativar</button>
              } @else {
                <button mat-button (click)="inativar(item)">Inativar</button>
+             }
+             @for (acao of config().acoesExtras ?? []; track acao.rotulo) {
+               <button mat-button class="acao-extra" (click)="abrirExtra(acao, item)">{{ acao.rotulo }}</button>
              }
              <button mat-button (click)="excluir(item)">Excluir</button>
            </td>
@@ -209,6 +212,11 @@
        this.filtros.set({});
        this.pagina.set(0);
        this.carregar();
+     }
+
+     /** Acao extra da configuracao (ex.: Historico): abre o componente num dialogo com o item da linha. */
+     protected abrirExtra(acao: AcaoExtraConfig, item: T): void {
+       this.dialog.open(acao.componente, { data: { item }, width: acao.largura ?? '560px' });
      }
 
      protected inativar(item: T): void {
