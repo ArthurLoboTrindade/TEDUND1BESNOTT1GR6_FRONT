@@ -101,7 +101,7 @@ export class RelatoriosComponent implements OnInit {
         next: (pontos) => {
           this.pontos.set(pontos);
           this.carregando.set(false);
-          },
+        },
         error: () => this.carregando.set(false),
       });
     }
