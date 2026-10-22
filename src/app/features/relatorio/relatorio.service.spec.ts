@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { describe, expect, it } from 'vitest';
-import { RelatorioService, URL_RELATORIO_PONTOS, URL_RELATORIO_FISCAIS, URL_RELATORIO_HIERARQUIA, URL_RELATORIO_SOLICITACOES_COLABORADOR } from './relatorio.service';
+import { RelatorioService, URL_RELATORIO_PONTOS, URL_RELATORIO_FISCAIS, URL_RELATORIO_HIERARQUIA, URL_RELATORIO_SOLICITACOES_COLABORADOR, URL_RELATORIO_SOLICITACOES_USUARIO } from './relatorio.service';
 
 describe('RelatorioService', () => {
   it('busca os pontos do colaborador com um GET na rota do relatorio', () => {
@@ -56,6 +56,19 @@ describe('RelatorioService', () => {
 
     expect(req.request.method).toBe('GET');
     expect(URL_RELATORIO_SOLICITACOES_COLABORADOR).toBe('/api/relatorios/colaborador/solicitacoes');
+    http.verify();
+  });
+
+  it('RF55: GET nas solicitacoes do usuario logado', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(RelatorioService).solicitacoesDoUsuario().subscribe();
+    const req = http.expectOne(URL_RELATORIO_SOLICITACOES_USUARIO);
+    req.flush({ emitidoPor: 'Usuario', emitidoEm: '2026-10-22T11:15:00', solicitacoes: [] });
+
+    expect(req.request.method).toBe('GET');
+    expect(URL_RELATORIO_SOLICITACOES_USUARIO).toBe('/api/relatorios/usuario/solicitacoes');
     http.verify();
   });
 });

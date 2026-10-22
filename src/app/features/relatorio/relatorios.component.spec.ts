@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
 import { Perfil } from '../../core/auth/perfil';
 import { PontoMonitoramento } from '../ponto/ponto.model';
+import { RELATORIO_MINHAS } from './relatorio-solicitacoes.fixtures';
 import { RelatorioService } from './relatorio.service';
 import { RelatoriosComponent } from './relatorios.component';
 
@@ -40,7 +41,7 @@ function abrir(perfis: Perfil[], pontos: PontoMonitoramento[] = []): HTMLElement
     providers: [
       provideRouter([]),
       { provide: AuthService, useValue: { possuiAlgumPerfil: (lista: readonly Perfil[]) => lista.some((p) => perfis.includes(p)) } },
-      { provide: RelatorioService, useValue: { pontosDoColaborador: () => of(pontos), solicitacoesDoColaborador: () => of([]) } },
+      { provide: RelatorioService, useValue: { pontosDoColaborador: () => of(pontos), solicitacoesDoColaborador: () => of([]), solicitacoesDoUsuario: () => of(RELATORIO_MINHAS) } },
     ],
   });
   const fixture = TestBed.createComponent(RelatoriosComponent);
@@ -68,10 +69,24 @@ describe('RelatoriosComponent', () => {
     expect(tela.querySelector('table')).toBeNull();
   });
 
-  it('usuario: nenhum relatorio disponivel', () => {
+  it('usuario: mostra as proprias solicitacoes com situacao e justificativa, sem os pontos', () => {
     const tela = abrir(['USUARIO'], [torreInativa()]);
-    expect(tela.querySelector('.sem-relatorio')?.textContent).toContain('Nenhum relatório disponível');
-    expect(tela.querySelector('table')).toBeNull();
+    const linhas = tela.querySelectorAll('tr.solicitacao');
+    expect(tela.textContent).toContain('Minhas solicitações');
+    expect(tela.querySelector('.emissao')?.textContent).toContain('Emitido por Usuario de teste em 22/10/2026 11:15');
+    expect(tela.querySelector('.sem-relatorio')).toBeNull();
+    expect(tela.querySelector('tr.ponto')).toBeNull();
+    expect(linhas.length).toBe(2);
+    expect(linhas[0].textContent).toContain('Pendente');
+    expect(linhas[1].textContent).toContain('Reprovada');
+    expect(linhas[1].textContent).toContain('Area em manutencao');
+    expect(linhas[0].textContent).not.toContain('Usuario de teste');
+    expect(tela.querySelector('a.imprimir-minhas')?.getAttribute('href')).toBe('/imprimir/relatorios/minhas-solicitacoes');
+  });
+
+  it('colaborador sem perfil de usuario: nao ve "Minhas solicitações"', () => {
+    const tela = abrir(['COLABORADOR']);
+    expect(tela.textContent).not.toContain('Minhas solicitações');
   });
 
   it('o link Imprimir abre a pagina de impressao numa aba nova', () => {

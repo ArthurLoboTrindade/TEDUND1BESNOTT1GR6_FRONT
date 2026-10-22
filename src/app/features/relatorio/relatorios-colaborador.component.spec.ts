@@ -17,7 +17,7 @@ function abrir(perfis: Perfil[], solicitacoes: Observable<SolicitacaoRelatorioLi
       { provide: AuthService, useValue: { possuiAlgumPerfil: (lista: readonly Perfil[]) => lista.some((p) => perfis.includes(p)) } },
       {
         provide: RelatorioService,
-        useValue: { pontosDoColaborador: () => of([]), solicitacoesDoColaborador: () => solicitacoes },
+        useValue: { pontosDoColaborador: () => of([]), solicitacoesDoColaborador: () => solicitacoes, solicitacoesDoUsuario: () => of({ emitidoPor: 'X', emitidoEm: '2026-10-22T11:15:00', solicitacoes: [] }) },
       },
     ],
   });

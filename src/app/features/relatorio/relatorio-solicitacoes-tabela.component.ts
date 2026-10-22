@@ -24,6 +24,9 @@ import {
               <th>Solicitante</th>
             }
             <th>Pedido</th>
+            @if (mostrarDataSolicitacao()) {
+              <th>Solicitada em</th>
+            }
             <th>Resultado</th>
             <th>Justificativa</th>
             <th>Avaliada em</th>
@@ -38,6 +41,9 @@ import {
                 <td>{{ s.solicitanteNome }}</td>
               }
               <td>{{ resumo(s) }}</td>
+              @if (mostrarDataSolicitacao()) {
+                <td>{{ s.dataSolicitacao | date: 'dd/MM/yyyy HH:mm' }}</td>
+              }
               <td>{{ resultado(s) }}</td>
               <td>{{ s.justificativa ?? '—' }}</td>
               <td>{{ s.dataAvaliacao ? (s.dataAvaliacao | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
@@ -59,6 +65,7 @@ import {
 export class RelatorioSolicitacoesTabelaComponent {
   readonly linhas = input.required<SolicitacaoRelatorioLinha[]>();
   readonly mostrarSolicitante = input(true);
+  readonly mostrarDataSolicitacao = input(false);
   readonly vazio = input('Nenhuma solicitação.');
   protected readonly tipo = tipoSolicitacao;
   protected readonly resumo = resumoSolicitacao;

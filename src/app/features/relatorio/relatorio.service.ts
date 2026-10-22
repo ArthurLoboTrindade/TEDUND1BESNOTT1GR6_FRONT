@@ -3,10 +3,11 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PontoMonitoramento } from '../ponto/ponto.model';
 import { RelatorioFiscais, RelatorioHierarquico } from './relatorio-admin.model';
-import { SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
+import { RelatorioSolicitacoes, SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
 
 export const URL_RELATORIO_PONTOS = '/api/relatorios/colaborador/pontos';
 export const URL_RELATORIO_SOLICITACOES_COLABORADOR = '/api/relatorios/colaborador/solicitacoes';
+export const URL_RELATORIO_SOLICITACOES_USUARIO = '/api/relatorios/usuario/solicitacoes';
 export const URL_RELATORIO_HIERARQUIA = '/api/relatorios/administrador/hierarquia';
 export const URL_RELATORIO_FISCAIS = '/api/relatorios/administrador/fiscais';
 
@@ -36,5 +37,10 @@ export class RelatorioService {
   /** RF46: solicitacoes (uso e instalacao) aprovadas e reprovadas pelo colaborador logado. */
   solicitacoesDoColaborador(): Observable<SolicitacaoRelatorioLinha[]> {
     return this.http.get<SolicitacaoRelatorioLinha[]>(URL_RELATORIO_SOLICITACOES_COLABORADOR);
+  }
+
+  /** RF55 + RN18 + RN24: solicitacoes (uso e instalacao) do usuario logado, com o emissor. */
+  solicitacoesDoUsuario(): Observable<RelatorioSolicitacoes> {
+    return this.http.get<RelatorioSolicitacoes>(URL_RELATORIO_SOLICITACOES_USUARIO);
   }
 }
