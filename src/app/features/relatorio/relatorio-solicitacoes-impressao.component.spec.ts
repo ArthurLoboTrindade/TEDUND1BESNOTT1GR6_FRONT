@@ -3,11 +3,11 @@ import { Observable, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ActivatedRoute } from '@angular/router';
 import { RelatorioSolicitacoesImpressaoComponent, TipoRelatorioSolicitacoes } from './relatorio-solicitacoes-impressao.component';
-import { RELATORIO_MINHAS, SOLICITACOES_AVALIADAS } from './relatorio-solicitacoes.fixtures';
-import { RelatorioSolicitacoes, SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
+import { RELATORIO_AVALIADAS, RELATORIO_MINHAS } from './relatorio-solicitacoes.fixtures';
+import { RelatorioSolicitacoes } from './relatorio-solicitacoes.model';
 import { RelatorioService } from './relatorio.service';
 
-function abrir(resposta: Observable<SolicitacaoRelatorioLinha[] | RelatorioSolicitacoes>, relatorio: TipoRelatorioSolicitacoes = 'avaliadas'): HTMLElement {
+function abrir(resposta: Observable<RelatorioSolicitacoes>, relatorio: TipoRelatorioSolicitacoes = 'avaliadas'): HTMLElement {
   TestBed.configureTestingModule({
     imports: [RelatorioSolicitacoesImpressaoComponent],
     providers: [
@@ -33,10 +33,10 @@ describe('RelatorioSolicitacoesImpressaoComponent', () => {
 
   it('mostra as solicitacoes e imprime uma vez', async () => {
     const imprimir = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    const tela = abrir(of(SOLICITACOES_AVALIADAS));
+    const tela = abrir(of(RELATORIO_AVALIADAS));
 
     expect(tela.querySelectorAll('tr.solicitacao').length).toBe(3);
-    expect(tela.querySelector('.emissao')).toBeNull();
+    expect(tela.querySelector('.emissao')?.textContent).toContain('Emitido por Colaborador de teste em 22/10/2026 11:20');
     await esperar();
     expect(imprimir).toHaveBeenCalledTimes(1);
   });

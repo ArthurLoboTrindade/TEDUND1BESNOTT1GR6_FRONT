@@ -1,6 +1,7 @@
 import { StatusCadastro } from '../../core/models/entidade-base.model';
+import { PontoMonitoramento } from '../ponto/ponto.model';
 
-// RN24: relatorios do administrador identificam o emissor e a data e hora (do servidor).
+// RN24: os relatorios identificam o emissor e a data e hora (do servidor).
 export interface EmissaoRelatorio {
   emitidoPor: string;
   emitidoEm: string;
@@ -48,4 +49,9 @@ export interface RelatorioFiscais extends EmissaoRelatorio {
 
 export function situacao(status: StatusCadastro): string {
   return status === 'ATIVO' ? 'Ativo' : 'Inativo';
+}
+
+// RF46 + RN24: pontos da UC do fiscal com o emissor (RelatorioPontosResponse do back).
+export interface RelatorioPontos extends EmissaoRelatorio {
+  pontos: PontoMonitoramento[];
 }

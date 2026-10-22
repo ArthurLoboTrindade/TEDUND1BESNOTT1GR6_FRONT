@@ -44,3 +44,17 @@ export const RELATORIO_MINHAS: RelatorioSolicitacoes = {
   emitidoEm: '2026-10-22T11:15:00',
   solicitacoes: MINHAS_SOLICITACOES,
 };
+
+/** RF46 + RN24: a resposta inteira do back para o colaborador. */
+export const RELATORIO_AVALIADAS: RelatorioSolicitacoes = {
+  emitidoPor: 'Colaborador de teste',
+  emitidoEm: '2026-10-22T11:20:00',
+  solicitacoes: SOLICITACOES_AVALIADAS,
+};
+
+/** Resposta vazia, com emissor, para os testes que nao olham as solicitacoes. */
+export const SEM_SOLICITACOES: RelatorioSolicitacoes = {
+  emitidoPor: 'X',
+  emitidoEm: '2026-10-22T11:15:00',
+  solicitacoes: [],
+};
