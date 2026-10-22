@@ -12,11 +12,11 @@ describe('RelatorioService', () => {
 
     TestBed.inject(RelatorioService).pontosDoColaborador().subscribe((pontos) => (recebidos = pontos));
     const req = http.expectOne(URL_RELATORIO_PONTOS);
-    req.flush([]);
+    req.flush({ emitidoPor: 'Colaborador', emitidoEm: '2026-10-22T11:20:00', pontos: [] });
 
     expect(req.request.method).toBe('GET');
     expect(URL_RELATORIO_PONTOS).toBe('/api/relatorios/colaborador/pontos');
-    expect(recebidos).toEqual([]);
+    expect(recebidos).toEqual({ emitidoPor: 'Colaborador', emitidoEm: '2026-10-22T11:20:00', pontos: [] });
     http.verify();
   });
   
@@ -52,7 +52,7 @@ describe('RelatorioService', () => {
 
     TestBed.inject(RelatorioService).solicitacoesDoColaborador().subscribe();
     const req = http.expectOne(URL_RELATORIO_SOLICITACOES_COLABORADOR);
-    req.flush([]);
+    req.flush({ emitidoPor: 'Colaborador', emitidoEm: '2026-10-22T11:20:00', solicitacoes: [] });
 
     expect(req.request.method).toBe('GET');
     expect(URL_RELATORIO_SOLICITACOES_COLABORADOR).toBe('/api/relatorios/colaborador/solicitacoes');

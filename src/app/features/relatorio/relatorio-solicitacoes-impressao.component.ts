@@ -1,10 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { EmissaoRelatorio } from './relatorio-admin.model';
 import { RelatorioSolicitacoesTabelaComponent } from './relatorio-solicitacoes-tabela.component';
-import { SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
+import { RelatorioSolicitacoes, SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
 import { RelatorioService } from './relatorio.service';
 
 /** "avaliadas": RF46 do colaborador. "minhas": RF55 do usuario. Vem do "data" da rota. */
@@ -56,17 +56,13 @@ export class RelatorioSolicitacoesImpressaoComponent implements OnInit {
   protected readonly erro = signal(false);
 
   ngOnInit(): void {
-    const busca: Observable<SolicitacaoRelatorioLinha[]> = this.minhas
-      ? this.relatorios.solicitacoesDoUsuario().pipe(
-          map((r) => {
-            this.emissao.set({ emitidoPor: r.emitidoPor, emitidoEm: r.emitidoEm });
-            return r.solicitacoes;
-          }),
-        )
+    const busca: Observable<RelatorioSolicitacoes> = this.minhas
+      ? this.relatorios.solicitacoesDoUsuario()
       : this.relatorios.solicitacoesDoColaborador();
     busca.subscribe({
-      next: (linhas) => {
-        this.linhas.set(linhas);
+      next: (r) => {
+        this.emissao.set({ emitidoPor: r.emitidoPor, emitidoEm: r.emitidoEm });
+        this.linhas.set(r.solicitacoes);
         // Espera a tabela aparecer na tela antes de abrir a impressao.
         setTimeout(() => this.imprimir());
       },

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
 import { Perfil } from '../../core/auth/perfil';
 import { FISCAIS, HIERARQUIA } from './relatorio-admin.fixtures';
+import { SEM_SOLICITACOES } from './relatorio-solicitacoes.fixtures';
 import { RelatorioService } from './relatorio.service';
 import { RelatoriosComponent } from './relatorios.component';
 
@@ -17,7 +18,7 @@ function abrir(perfis: Perfil[]): HTMLElement {
       { provide: AuthService, useValue: { possuiAlgumPerfil: (lista: readonly Perfil[]) => lista.some((p) => perfis.includes(p)) } },
       {
         provide: RelatorioService,
-        useValue: { pontosDoColaborador: () => of([]), solicitacoesDoColaborador: () => of([]), hierarquia: () => of(HIERARQUIA), fiscais: () => of(FISCAIS) },
+        useValue: { pontosDoColaborador: () => of({ emitidoPor: 'X', emitidoEm: '2026-10-22T11:15:00', pontos: [] }), solicitacoesDoColaborador: () => of(SEM_SOLICITACOES), hierarquia: () => of(HIERARQUIA), fiscais: () => of(FISCAIS) },
       },
     ],
   });

@@ -4,12 +4,12 @@ import { Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
 import { Perfil } from '../../core/auth/perfil';
-import { SOLICITACOES_AVALIADAS } from './relatorio-solicitacoes.fixtures';
-import { SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
+import { RELATORIO_AVALIADAS, SEM_SOLICITACOES } from './relatorio-solicitacoes.fixtures';
+import { RelatorioSolicitacoes } from './relatorio-solicitacoes.model';
 import { RelatorioService } from './relatorio.service';
 import { RelatoriosComponent } from './relatorios.component';
 
-function abrir(perfis: Perfil[], solicitacoes: Observable<SolicitacaoRelatorioLinha[]> = of(SOLICITACOES_AVALIADAS)): HTMLElement {
+function abrir(perfis: Perfil[], solicitacoes: Observable<RelatorioSolicitacoes> = of(RELATORIO_AVALIADAS)): HTMLElement {
   TestBed.configureTestingModule({
     imports: [RelatoriosComponent],
     providers: [
@@ -17,7 +17,7 @@ function abrir(perfis: Perfil[], solicitacoes: Observable<SolicitacaoRelatorioLi
       { provide: AuthService, useValue: { possuiAlgumPerfil: (lista: readonly Perfil[]) => lista.some((p) => perfis.includes(p)) } },
       {
         provide: RelatorioService,
-        useValue: { pontosDoColaborador: () => of([]), solicitacoesDoColaborador: () => solicitacoes, solicitacoesDoUsuario: () => of({ emitidoPor: 'X', emitidoEm: '2026-10-22T11:15:00', solicitacoes: [] }) },
+        useValue: { pontosDoColaborador: () => of({ emitidoPor: 'X', emitidoEm: '2026-10-22T11:15:00', pontos: [] }), solicitacoesDoColaborador: () => solicitacoes, solicitacoesDoUsuario: () => of(SEM_SOLICITACOES) },
       },
     ],
   });
@@ -40,8 +40,13 @@ describe('RelatoriosComponent (colaborador, RF46)', () => {
     expect(linhas[0].textContent).toContain('Usuario de teste');
   });
 
+  it('solicitacoes avaliadas com emissor e data e hora (RN24)', () => {
+    const emissoes = abrir(['COLABORADOR']).querySelectorAll('.emissao');
+    expect(emissoes[1]?.textContent).toContain('Emitido por Colaborador de teste em 22/10/2026 11:20');
+  });
+
   it('sem solicitacoes avaliadas: mostra o aviso', () => {
-    const tela = abrir(['COLABORADOR'], of([]));
+    const tela = abrir(['COLABORADOR'], of(SEM_SOLICITACOES));
     expect(tela.textContent).toContain('Nenhuma solicitação avaliada.');
   });
 

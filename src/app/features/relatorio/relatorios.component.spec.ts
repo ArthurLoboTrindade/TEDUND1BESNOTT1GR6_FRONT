@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { AuthService } from '../../core/auth/auth.service';
 import { Perfil } from '../../core/auth/perfil';
 import { PontoMonitoramento } from '../ponto/ponto.model';
-import { RELATORIO_MINHAS } from './relatorio-solicitacoes.fixtures';
+import { RELATORIO_MINHAS, SEM_SOLICITACOES } from './relatorio-solicitacoes.fixtures';
 import { RelatorioService } from './relatorio.service';
 import { RelatoriosComponent } from './relatorios.component';
 
@@ -41,7 +41,7 @@ function abrir(perfis: Perfil[], pontos: PontoMonitoramento[] = []): HTMLElement
     providers: [
       provideRouter([]),
       { provide: AuthService, useValue: { possuiAlgumPerfil: (lista: readonly Perfil[]) => lista.some((p) => perfis.includes(p)) } },
-      { provide: RelatorioService, useValue: { pontosDoColaborador: () => of(pontos), solicitacoesDoColaborador: () => of([]), solicitacoesDoUsuario: () => of(RELATORIO_MINHAS) } },
+      { provide: RelatorioService, useValue: { pontosDoColaborador: () => of({ emitidoPor: 'Colaborador de teste', emitidoEm: '2026-10-22T11:20:00', pontos }), solicitacoesDoColaborador: () => of(SEM_SOLICITACOES), solicitacoesDoUsuario: () => of(RELATORIO_MINHAS) } },
     ],
   });
   const fixture = TestBed.createComponent(RelatoriosComponent);
@@ -61,6 +61,11 @@ describe('RelatoriosComponent', () => {
     expect(linhas[0].textContent).toContain('Câmera');
     expect(linhas[0].textContent).toContain('Camera de trilha');
     expect(linhas[0].textContent).toContain('Mico-leao-dourado');
+  });
+
+  it('colaborador: relatorio de pontos com emissor e data e hora (RN24)', () => {
+    const tela = abrir(['COLABORADOR'], [torreInativa()]);
+    expect(tela.querySelector('.emissao')?.textContent).toContain('Emitido por Colaborador de teste em 22/10/2026 11:20');
   });
 
   it('colaborador sem pontos: avisa que nao ha pontos', () => {

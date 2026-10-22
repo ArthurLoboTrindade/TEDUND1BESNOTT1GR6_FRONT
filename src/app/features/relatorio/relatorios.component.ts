@@ -5,12 +5,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/auth/auth.service';
 import { PontoMonitoramento } from '../ponto/ponto.model';
-import { RelatorioFiscais, RelatorioHierarquico } from './relatorio-admin.model';
+import { EmissaoRelatorio, RelatorioFiscais, RelatorioHierarquico } from './relatorio-admin.model';
 import { RelatorioFiscaisComponent } from './relatorio-fiscais.component';
 import { RelatorioHierarquiaComponent } from './relatorio-hierarquia.component';
 import { RelatorioPontosTabelaComponent } from './relatorio-pontos-tabela.component';
 import { RelatorioSolicitacoesTabelaComponent } from './relatorio-solicitacoes-tabela.component';
-import { RelatorioSolicitacoes, SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
+import { RelatorioSolicitacoes } from './relatorio-solicitacoes.model';
 import { RelatorioService } from './relatorio.service';
 
 export const ROTA_IMPRESSAO_PONTOS = '/imprimir/relatorios/pontos';
@@ -21,7 +21,7 @@ export const ROTA_IMPRESSAO_MINHAS_SOLICITACOES = '/imprimir/relatorios/minhas-s
 
 /**
  * Tela "Relatorios" do menu (os tres perfis).
- * COLABORADOR: pontos da UC e solicitacoes avaliadas (RF46, RN17 no back).
+ * COLABORADOR: pontos da UC e solicitacoes avaliadas, com RN24 (RF46, RN17 no back).
  * ADMINISTRADOR: OAG -> UC -> Areas (RF30) e fiscais (RF31), com RN24.
  * USUARIO: as proprias solicitacoes, em todos os status, com RN24 (RF55, RN18 no back).
  */
@@ -43,10 +43,15 @@ export const ROTA_IMPRESSAO_MINHAS_SOLICITACOES = '/imprimir/relatorios/minhas-s
       </section>
       @if (carregando()) {
         <p>Carregando...</p>
-      } @else if (pontos().length === 0) {
-        <p class="vazio">Nenhum ponto cadastrado.</p>
       } @else {
-        <app-relatorio-pontos-tabela [pontos]="pontos()" />
+        @if (emissaoPontos(); as e) {
+          <p class="emissao">Emitido por {{ e.emitidoPor }} em {{ e.emitidoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+        }
+        @if (pontos().length === 0) {
+          <p class="vazio">Nenhum ponto cadastrado.</p>
+        } @else {
+          <app-relatorio-pontos-tabela [pontos]="pontos()" />
+        }
       }
 
       <section class="cabecalho">
@@ -56,8 +61,9 @@ export const ROTA_IMPRESSAO_MINHAS_SOLICITACOES = '/imprimir/relatorios/minhas-s
           Imprimir
         </a>
       </section>
-      @if (solicitacoes(); as lista) {
-        <app-relatorio-solicitacoes-tabela [linhas]="lista" vazio="Nenhuma solicitação avaliada." />
+      @if (solicitacoes(); as r) {
+        <p class="emissao">Emitido por {{ r.emitidoPor }} em {{ r.emitidoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <app-relatorio-solicitacoes-tabela [linhas]="r.solicitacoes" vazio="Nenhuma solicitação avaliada." />
       } @else if (falhouSolicitacoes()) {
         <p class="erro">Não foi possível carregar o relatório.</p>
       } @else {
@@ -134,11 +140,12 @@ export class RelatoriosComponent implements OnInit {
   protected readonly rotaMinhas = ROTA_IMPRESSAO_MINHAS_SOLICITACOES;
   protected readonly pontos = signal<PontoMonitoramento[]>([]);
   protected readonly carregando = signal(false);
+  protected readonly emissaoPontos = signal<EmissaoRelatorio | null>(null);
   protected readonly hierarquia = signal<RelatorioHierarquico | null>(null);
   protected readonly fiscais = signal<RelatorioFiscais | null>(null);
   protected readonly falhouHierarquia = signal(false);
   protected readonly falhouFiscais = signal(false);
-  protected readonly solicitacoes = signal<SolicitacaoRelatorioLinha[] | null>(null);
+  protected readonly solicitacoes = signal<RelatorioSolicitacoes | null>(null);
   protected readonly falhouSolicitacoes = signal(false);
   protected readonly minhas = signal<RelatorioSolicitacoes | null>(null);
   protected readonly falhouMinhas = signal(false);
@@ -149,8 +156,9 @@ export class RelatoriosComponent implements OnInit {
     if (this.colaborador) {
       this.carregando.set(true);
       this.relatorios.pontosDoColaborador().subscribe({
-        next: (pontos) => {
-          this.pontos.set(pontos);
+        next: (r) => {
+          this.pontos.set(r.pontos);
+          this.emissaoPontos.set({ emitidoPor: r.emitidoPor, emitidoEm: r.emitidoEm });
           this.carregando.set(false);
         },
         error: () => this.carregando.set(false),
