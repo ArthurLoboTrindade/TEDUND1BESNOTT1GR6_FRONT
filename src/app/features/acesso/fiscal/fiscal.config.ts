@@ -1,7 +1,9 @@
 import { CrudConfig } from '../../../shared/crud/campo-config.model';
+import { MOTIVOS_INATIVACAO_FISCAL } from './fiscal-historico';
 import { Fiscal } from './fiscal.model';
+import { HistoricoFiscalDialogComponent } from './historico-fiscal-dialog.component';
 
-// RF21 a RF24 sobre /api/fiscais (BACK #33).
+// RF21 a RF25 sobre /api/fiscais (BACK #33).
 // O e-mail vira o login (nao muda na edicao); senha inicial so no cadastro (RNF08: o back faz o hash).
 export const FISCAL_CONFIG: CrudConfig<Fiscal> = {
   titulo: 'Fiscais',
@@ -35,12 +37,9 @@ export const FISCAL_CONFIG: CrudConfig<Fiscal> = {
     },
   ],
   filtros: [{ campo: 'status', label: 'Status', tipo: 'status' }],
+  // RF25: historico de status (inativacoes e reativacoes)
+  acoesExtras: [{ rotulo: 'Histórico', componente: HistoricoFiscalDialogComponent, largura: '640px' }],
   // RF23: motivo obrigatorio e descricao, gravados no historico com o autor
-  motivosInativacao: [
-    { valor: 'AFASTAMENTO', label: 'Afastamento' },
-    { valor: 'DESLIGAMENTO', label: 'Desligamento' },
-    { valor: 'SUSPENSAO_CONTRATUAL', label: 'Suspensão contratual' },
-    { valor: 'OUTRO', label: 'Outro' },
-  ],
+  motivosInativacao: MOTIVOS_INATIVACAO_FISCAL,
   inativacaoComDescricao: true,
 };

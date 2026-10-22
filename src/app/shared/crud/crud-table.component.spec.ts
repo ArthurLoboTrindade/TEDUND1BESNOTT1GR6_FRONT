@@ -64,6 +64,15 @@
 
      afterEach(() => backFalso.verify());
 
+     it('acoesExtras: mostra o botao em cada linha e abre o componente com o item da linha', async () => {
+       class Qualquer {}
+       const { tela } = await abrirComResposta(pagina(ITENS), { ...CONFIG, acoesExtras: [{ rotulo: 'Histórico', componente: Qualquer }] });
+       const botoes = tela.querySelectorAll('button.acao-extra');
+       expect(botoes.length).toBe(2);
+       (botoes[0] as HTMLButtonElement).click();
+       expect(dialog.open).toHaveBeenCalledWith(Qualquer, expect.objectContaining({ data: { item: ITENS[0] } }));
+     });
+
      async function abrirComResposta(resposta: Pagina<Teste>, config: CrudConfig<Teste> = CONFIG) {
        const fixture = TestBed.createComponent(CrudTableComponent);
        fixture.componentRef.setInput('config', config);
