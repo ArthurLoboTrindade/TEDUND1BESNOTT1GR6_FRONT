@@ -17,7 +17,7 @@ function abrir(perfis: Perfil[]): HTMLElement {
       { provide: AuthService, useValue: { possuiAlgumPerfil: (lista: readonly Perfil[]) => lista.some((p) => perfis.includes(p)) } },
       {
         provide: RelatorioService,
-        useValue: { pontosDoColaborador: () => of([]), hierarquia: () => of(HIERARQUIA), fiscais: () => of(FISCAIS) },
+        useValue: { pontosDoColaborador: () => of([]), solicitacoesDoColaborador: () => of([]), hierarquia: () => of(HIERARQUIA), fiscais: () => of(FISCAIS) },
       },
     ],
   });

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { describe, expect, it } from 'vitest';
-import { RelatorioService, URL_RELATORIO_PONTOS, URL_RELATORIO_FISCAIS, URL_RELATORIO_HIERARQUIA } from './relatorio.service';
+import { RelatorioService, URL_RELATORIO_PONTOS, URL_RELATORIO_FISCAIS, URL_RELATORIO_HIERARQUIA, URL_RELATORIO_SOLICITACOES_COLABORADOR } from './relatorio.service';
 
 describe('RelatorioService', () => {
   it('busca os pontos do colaborador com um GET na rota do relatorio', () => {
@@ -43,6 +43,19 @@ describe('RelatorioService', () => {
 
     expect(req.request.method).toBe('GET');
     expect(URL_RELATORIO_FISCAIS).toBe('/api/relatorios/administrador/fiscais');
+    http.verify();
+  });
+
+  it('RF46: GET nas solicitacoes avaliadas pelo colaborador', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+
+    TestBed.inject(RelatorioService).solicitacoesDoColaborador().subscribe();
+    const req = http.expectOne(URL_RELATORIO_SOLICITACOES_COLABORADOR);
+    req.flush([]);
+
+    expect(req.request.method).toBe('GET');
+    expect(URL_RELATORIO_SOLICITACOES_COLABORADOR).toBe('/api/relatorios/colaborador/solicitacoes');
     http.verify();
   });
 });

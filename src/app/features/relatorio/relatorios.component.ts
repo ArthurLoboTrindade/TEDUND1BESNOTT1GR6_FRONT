@@ -8,18 +8,27 @@ import { RelatorioFiscais, RelatorioHierarquico } from './relatorio-admin.model'
 import { RelatorioFiscaisComponent } from './relatorio-fiscais.component';
 import { RelatorioHierarquiaComponent } from './relatorio-hierarquia.component';
 import { RelatorioPontosTabelaComponent } from './relatorio-pontos-tabela.component';
+import { RelatorioSolicitacoesTabelaComponent } from './relatorio-solicitacoes-tabela.component';
+import { SolicitacaoRelatorioLinha } from './relatorio-solicitacoes.model';
 import { RelatorioService } from './relatorio.service';
 
 export const ROTA_IMPRESSAO_PONTOS = '/imprimir/relatorios/pontos';
 export const ROTA_IMPRESSAO_HIERARQUIA = '/imprimir/relatorios/hierarquia';
 export const ROTA_IMPRESSAO_FISCAIS = '/imprimir/relatorios/fiscais';
+export const ROTA_IMPRESSAO_SOLICITACOES_AVALIADAS = '/imprimir/relatorios/solicitacoes-avaliadas';
+
 /**
- * Tela "Relatorios" do menu (os tres perfis). Por enquanto so o colaborador tem relatorio (RF46).
- * PENDENTE: RF46 completo (REL-004) e RF55 do usuario (REL-005).
+ * Tela "Relatorios" do menu (os tres perfis).
+ * COLABORADOR: pontos da UC e solicitacoes avaliadas (RF46, RN17 no back).
+ * ADMINISTRADOR: OAG -> UC -> Areas (RF30) e fiscais (RF31), com RN24.
+ * PENDENTE: RF55 do usuario (REL-005).
  */
 @Component({
   selector: 'app-relatorios',
-  imports: [RouterLink, MatButtonModule, MatIconModule, RelatorioPontosTabelaComponent, RelatorioHierarquiaComponent, RelatorioFiscaisComponent],
+  imports: [
+    RouterLink, MatButtonModule, MatIconModule, RelatorioPontosTabelaComponent, RelatorioHierarquiaComponent,
+    RelatorioFiscaisComponent, RelatorioSolicitacoesTabelaComponent,
+  ],
   template: `
     <h2>Relatórios</h2>
     @if (colaborador) {
@@ -37,7 +46,22 @@ export const ROTA_IMPRESSAO_FISCAIS = '/imprimir/relatorios/fiscais';
       } @else {
         <app-relatorio-pontos-tabela [pontos]="pontos()" />
       }
-    } 
+
+      <section class="cabecalho">
+        <h3>Solicitações avaliadas</h3>
+        <a mat-stroked-button class="imprimir-solicitacoes" [routerLink]="rotaSolicitacoes" target="_blank">
+          <mat-icon fontSet="material-symbols-outlined">print</mat-icon>
+          Imprimir
+        </a>
+      </section>
+      @if (solicitacoes(); as lista) {
+        <app-relatorio-solicitacoes-tabela [linhas]="lista" vazio="Nenhuma solicitação avaliada." />
+      } @else if (falhouSolicitacoes()) {
+        <p class="erro">Não foi possível carregar o relatório.</p>
+      } @else {
+        <p>Carregando...</p>
+      }
+    }
     @if (administrador) {
       <section class="cabecalho">
         <h3>Órgãos gestores, unidades de conservação e áreas de manejo</h3>
@@ -85,12 +109,15 @@ export class RelatoriosComponent implements OnInit {
   protected readonly rotaImpressao = ROTA_IMPRESSAO_PONTOS;
   protected readonly rotaHierarquia = ROTA_IMPRESSAO_HIERARQUIA;
   protected readonly rotaFiscais = ROTA_IMPRESSAO_FISCAIS;
+  protected readonly rotaSolicitacoes = ROTA_IMPRESSAO_SOLICITACOES_AVALIADAS;
   protected readonly pontos = signal<PontoMonitoramento[]>([]);
   protected readonly carregando = signal(false);
   protected readonly hierarquia = signal<RelatorioHierarquico | null>(null);
   protected readonly fiscais = signal<RelatorioFiscais | null>(null);
   protected readonly falhouHierarquia = signal(false);
   protected readonly falhouFiscais = signal(false);
+  protected readonly solicitacoes = signal<SolicitacaoRelatorioLinha[] | null>(null);
+  protected readonly falhouSolicitacoes = signal(false);
 
 
   ngOnInit(): void {
@@ -103,6 +130,10 @@ export class RelatoriosComponent implements OnInit {
           this.carregando.set(false);
         },
         error: () => this.carregando.set(false),
+      });
+      this.relatorios.solicitacoesDoColaborador().subscribe({
+        next: (linhas) => this.solicitacoes.set(linhas),
+        error: () => this.falhouSolicitacoes.set(true),
       });
     }
     if (this.administrador) {

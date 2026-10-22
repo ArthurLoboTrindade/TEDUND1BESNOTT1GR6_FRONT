@@ -40,7 +40,7 @@ function abrir(perfis: Perfil[], pontos: PontoMonitoramento[] = []): HTMLElement
     providers: [
       provideRouter([]),
       { provide: AuthService, useValue: { possuiAlgumPerfil: (lista: readonly Perfil[]) => lista.some((p) => perfis.includes(p)) } },
-      { provide: RelatorioService, useValue: { pontosDoColaborador: () => of(pontos) } },
+      { provide: RelatorioService, useValue: { pontosDoColaborador: () => of(pontos), solicitacoesDoColaborador: () => of([]) } },
     ],
   });
   const fixture = TestBed.createComponent(RelatoriosComponent);
