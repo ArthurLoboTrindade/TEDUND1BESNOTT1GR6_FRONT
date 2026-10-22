@@ -204,6 +204,14 @@
          expect(fixture.componentInstance.valorParaEnvio()).toEqual({ nome: 'Ana', senhaInicial: ' Senha@2026 ' });
        });
 
+       it('hora: mostra sem segundos e envia HH:mm', () => {
+         const fixture = abrir({ id: 1, horaInicio: '08:00:00' }, [{ nome: 'horaInicio', label: 'Hora', tipo: 'hora' }]);
+         expect(fixture.nativeElement.querySelector('input[type="time"]')).not.toBeNull();
+         expect(fixture.componentInstance.form.get('horaInicio')!.value).toBe('08:00');
+         fixture.componentInstance.form.get('horaInicio')!.setValue('09:30');
+         expect(fixture.componentInstance.valorParaEnvio()).toEqual({ horaInicio: '09:30' });
+       });
+
        it('somenteNoCadastro: na edicao o campo some, nao trava o Salvar e nao vai no envio', () => {
          const fixture = abrir({ id: 1, nome: 'Ana' }, CAMPOS_SENHA);
          expect(fixture.nativeElement.querySelector('input[type="password"]')).toBeNull();

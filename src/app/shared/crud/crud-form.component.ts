@@ -52,6 +52,8 @@
      switch (campo.tipo) {
        case 'data':
          return isoParaData(valor as string | null | undefined);
+       case 'hora':
+         return valor ? String(valor).slice(0, 5) : ''; // 08:00:00 do back vira 08:00
        case 'telefone':
          return mascararTelefone(String(valor ?? ''));
        case 'selecao-multipla':
@@ -101,6 +103,9 @@
                }
                @case ('telefone') {
                  <input matInput inputmode="numeric" placeholder="(DD) NNNNN-NNNN" [formControl]="controle(campo.nome)" />
+               }
+               @case ('hora') {
+                 <input matInput type="time" [formControl]="controle(campo.nome)" />
                }
                @case ('data') {
                  <input matInput inputmode="numeric" placeholder="dd/mm/aaaa" [formControl]="controle(campo.nome)" />
