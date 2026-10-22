@@ -24,13 +24,14 @@
 
    describe('CrudFormDialogComponent', () => {
      let backFalso: HttpTestingController;
-     const ref = { close: vi.fn() };
+     const ref: { close: ReturnType<typeof vi.fn>; disableClose?: boolean } = { close: vi.fn() };
      const mensagem = { sucesso: vi.fn(), erro: vi.fn() };
 
      afterEach(() => backFalso.verify());
 
      function abrir(dados: DadosFormDialog<Teste>): ComponentFixture<CrudFormDialogComponent> {
        ref.close.mockClear();
+       ref.disableClose = undefined;
        mensagem.sucesso.mockClear();
        TestBed.configureTestingModule({
          imports: [CrudFormDialogComponent],
@@ -116,5 +117,18 @@
        fixture.detectChanges();
        expect(ref.close).not.toHaveBeenCalled();
        expect(fixture.nativeElement.textContent).toContain('ja existe');
+     });
+   
+     it('enquanto salva, Esc e clique fora nao fecham; se o back recusa, volta a permitir', () => {
+       const fixture = abrir({ config: CONFIG });
+       preencherNome(fixture, 'Alfa');
+       clicarSalvar(fixture);
+
+       const pedido = backFalso.expectOne('/api/teste');
+       expect(ref.disableClose).toBe(true);
+
+       pedido.flush({ status: 422, mensagem: 'Recusado.' }, { status: 422, statusText: 'Unprocessable Entity' });
+       expect(ref.disableClose).toBe(false);
+       expect(ref.close).not.toHaveBeenCalled();
      });
    });
